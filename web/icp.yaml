@@ -1,7 +1,7 @@
 canisters:
   - name: frontend
     recipe:
-      type: "@dfinity/static-site@v0.4.3"
+      type: "@dfinity/static-site@v1.0.0"
       configuration:
         build:
           - ./build.sh
