@@ -70,7 +70,7 @@ jobs:
           0)   echo "exited cleanly" ;;
           *)   echo "::error::AppImage exited $code on startup"; exit 1 ;;
         esac
-    - uses: actions/upload-artifact@v5
+    - uses: actions/upload-artifact@v6
       with:
         name: Gifkino-x86_64.AppImage
         path: Gifkino-x86_64.AppImage
@@ -94,7 +94,7 @@ jobs:
           org.freedesktop.Sdk.Extension.rust-stable//${RUST_EXT_VERSION}
     # ffmpeg is a ten-minute compile that changes only when the manifest pins a
     # new tarball, so the module cache is worth carrying between runs.
-    - uses: actions/cache@v4
+    - uses: actions/cache@v5
       with:
         path: .flatpak-builder
         key: flatpak-builder-${{ hashFiles('io.github.zbcoding.Gifkino.yml') }}
@@ -148,12 +148,12 @@ jobs:
         # reads a plain POSIX tar.xz without argument.
         tar -tJf "Gifkino-flatpark-x86_64.tar.xz" >/dev/null
         ls -l "Gifkino-flatpark-x86_64.tar.xz"
-    - uses: actions/upload-artifact@v5
+    - uses: actions/upload-artifact@v6
       with:
         name: Gifkino-flatpark-x86_64.tar.xz
         path: Gifkino-flatpark-x86_64.tar.xz
         if-no-files-found: error
-    - uses: actions/upload-artifact@v5
+    - uses: actions/upload-artifact@v6
       with:
         name: Gifkino.flatpak
         path: Gifkino.flatpak
@@ -166,7 +166,7 @@ jobs:
     permissions:
       contents: write
     steps:
-    - uses: actions/download-artifact@v5
+    - uses: actions/download-artifact@v7
       with:
         merge-multiple: true
     # The asset list alone does not say which one a given machine can run, so
