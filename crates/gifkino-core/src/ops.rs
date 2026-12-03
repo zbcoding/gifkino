@@ -7,16 +7,14 @@ use image::RgbaImage;
 
 use super::model::{Document, Frame, Overlay, OverlayId, Rgba8, runs, sorted_existing};
 
-/// Where a removed frame's delay goes. A frame dropped from between two
-/// survivors leaves the one before it on screen in its place, so that one
-/// absorbs its time and the running time holds. A run trimmed off either end
-/// has no survivor showing in its place — moving its time onto one would
-/// turn trimming a GIF's opening second into a one-second freeze — so a
-/// delete lets it go. Decimation keeps every dropped frame's time.
+/// Where a removed frame's delay goes. Decimation (`Keep`) folds a dropped
+/// frame's time into a survivor, so the animation keeps its running time with
+/// fewer frames. Deleting (`Discard`) takes the frame and its time: a cut
+/// must not stretch the frame before it into a freeze.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum DroppedDelay {
     Keep,
-    TrimEnds,
+    Discard,
 }
 
 /// A mirror's axis: `Horizontal` swaps left and right, `Vertical` top and
@@ -79,19 +77,16 @@ impl Document {
 
         let mut frames = Vec::with_capacity(keep.iter().filter(|k| **k).count());
         let mut carry = 0u32;
-        let last_kept = keep.iter().rposition(|k| *k);
         for (i, frame) in std::mem::take(&mut self.frames).into_iter().enumerate() {
             if keep[i] {
                 let mut frame = frame;
                 frame.delay_cs = add_delay(frame.delay_cs, carry);
                 carry = 0;
                 frames.push(frame);
-            } else if delay == DroppedDelay::TrimEnds
-                && (frames.is_empty() || last_kept.is_none_or(|last| i > last))
-            {
+            } else if delay == DroppedDelay::Discard {
                 continue;
             } else if let Some(prev) = frames.last_mut() {
-                // Predecessor absorbs the delay; without this the result plays fast.
+                // Decimation keeps the dropped frame's time on screen.
                 prev.delay_cs = add_delay(prev.delay_cs, frame.delay_cs as u32);
             } else {
                 // Nothing kept yet, so the delay rolls forward instead.
@@ -117,14 +112,14 @@ impl Document {
     }
 
     pub fn delete_frames(&mut self, range: Range<usize>) {
-        self.retain_frames(|i| !range.contains(&i), DroppedDelay::TrimEnds);
+        self.retain_frames(|i| !range.contains(&i), DroppedDelay::Discard);
     }
 
     /// Delete an arbitrary set of frames. Ctrl+click in the strip picks frames
     /// one at a time, so what comes back need not be a run.
     pub fn delete_frames_at(&mut self, frames: &[usize]) {
         let doomed = self.mask(frames);
-        self.retain_frames(|i| !doomed[i], DroppedDelay::TrimEnds);
+        self.retain_frames(|i| !doomed[i], DroppedDelay::Discard);
     }
 
     /// Freeze-frame every frame in `picked` at once: each copy lands directly
@@ -1044,15 +1039,18 @@ mod tests {
             .map(|f| f.pixels.get_pixel(0, 0).0[0])
             .collect();
         assert_eq!(reds, vec![0, 2, 4]);
-        assert_eq!(d.duration_cs(), before, "removal must not speed the gif up");
+        assert_eq!(
+            d.duration_cs(),
+            before - 20,
+            "the deleted frames take their time with them"
+        );
     }
 
-    /// The reported bug: trimming a GIF's opening frames left the first
-    /// survivor holding their whole running time, a multi-second freeze. A
-    /// run deleted off either end takes its time with it; a frame deleted
-    /// from between two survivors still hands its time to the one before.
+    /// A frame deleted between two survivors keeps its delay to itself: the
+    /// one before it is not stretched to cover the gap. The reported bug was
+    /// a range delete leaving the preceding frame with a multi-second delay.
     #[test]
-    fn deleting_off_either_end_drops_the_time_but_between_survivors_keeps_it() {
+    fn deleting_takes_the_frames_time_wherever_they_sit() {
         let delays = |d: &Document| d.frames.iter().map(|f| f.delay_cs).collect::<Vec<_>>();
         let numbered = || {
             Document::from_frames(
@@ -1070,13 +1068,17 @@ mod tests {
         tail.delete_frames_at(&[4, 5]);
         assert_eq!(delays(&tail), vec![10, 20, 30, 40], "trimmed end");
 
+        let mut middle = numbered();
+        middle.delete_frames(2..4);
+        assert_eq!(
+            delays(&middle),
+            vec![10, 20, 50, 60],
+            "the frame before the run keeps its own delay"
+        );
+
         let mut both = numbered();
         both.delete_frames_at(&[0, 2, 5]);
-        assert_eq!(
-            delays(&both),
-            vec![20 + 30, 40, 50],
-            "ends go, the middle merges"
-        );
+        assert_eq!(delays(&both), vec![20, 40, 50], "ends and middle alike");
     }
 
     fn px(d: &Document, frame: usize, x: u32, y: u32) -> [u8; 4] {
