@@ -165,6 +165,11 @@ impl App {
         widgets.snap_button.set_tooltip_text(Some(
             &keys.tip(t("Snap to edges and center"), Action::ToggleSnap),
         ));
+        widgets.frame_button.set_tooltip_text(Some(&keys.tip(
+            // Translators: Tooltip on the frame readout beside the clock.
+            t("Show this frame in the timeline"),
+            Action::RevealFrame,
+        )));
         // The scope buttons are where multi-frame selection is discoverable at
         // all, so the hint lives on the tooltip rather than nowhere.
         widgets.scope_buttons[1].set_tooltip_text(Some(&format!(
@@ -243,6 +248,15 @@ impl App {
                 ("fps", &fps_of(&self.editor.doc).to_string()),
             ],
         ));
+        let count = self.frame_count();
+        widgets.frame_button.set_label(&fill(
+            t("{frame} / {total}"),
+            &[
+                ("frame", &(self.playhead + 1).min(count).to_string()),
+                ("total", &count.to_string()),
+            ],
+        ));
+        widgets.frame_button.set_sensitive(count > 0);
     }
 
     fn sync_scope_buttons(&self, widgets: &Widgets) {
@@ -339,6 +353,7 @@ impl App {
             *self.strip_delays.borrow_mut() = delays;
         }
         let zoom = self.strip_zoom.get();
+        widgets.frame_menu.show_zoom(zoom);
         // Whatever the frames' aspect made of the thumbnails is what a cell
         // measures out to, so the bands read their pitch off a real one.
         let thumb_w = self
@@ -366,6 +381,13 @@ impl App {
                 scoped.get(i) == Some(&true) && i != self.playhead,
             );
             set_class(&thumb, "selected", selected.get(i) == Some(&true));
+        }
+        if self.reveal.take() {
+            reveal_frame(
+                &widgets.strip_adjustment,
+                self.playhead,
+                self.strip_pitch.get(),
+            );
         }
     }
 

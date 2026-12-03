@@ -30,6 +30,7 @@ pub(super) fn message_for(action: Action) -> Msg {
         Action::StripZoomIn => Msg::StripZoom(STRIP_ZOOM_STEP),
         Action::StripZoomOut => Msg::StripZoom(1.0 / STRIP_ZOOM_STEP),
         Action::StripZoomReset => Msg::StripZoom(0.0),
+        Action::RevealFrame => Msg::RevealPlayhead,
         Action::MirrorHorizontal => Msg::Mirror(Axis::Horizontal),
         Action::MirrorVertical => Msg::Mirror(Axis::Vertical),
         Action::FadeIn => Msg::FadeDialog(Fade::In),
@@ -58,7 +59,7 @@ pub(super) fn install_shortcuts(
             .widget()
             .and_then(|w| w.downcast::<gtk::Window>().ok())
             .and_then(|w| gtk::prelude::GtkWindowExt::focus(&w));
-        if focus_owns_keys(focus.as_ref()) {
+        if focus_owns_keys(focus.as_ref()) || slider_owns_key(focus.as_ref(), key, state) {
             return glib::Propagation::Proceed;
         }
         let Some(chord) = Chord::from_event(key, state) else {
@@ -125,6 +126,31 @@ pub(super) fn focus_owns_keys(focus: Option<&gtk::Widget>) -> bool {
             || f.is::<gtk::TextView>()
             || f.ancestor(adw::Dialog::static_type()).is_some()
     })
+}
+
+/// Keys a focused slider moves on.
+const SLIDER_KEYS: [gdk::Key; 8] = [
+    gdk::Key::Left,
+    gdk::Key::Right,
+    gdk::Key::Up,
+    gdk::Key::Down,
+    gdk::Key::Home,
+    gdk::Key::End,
+    gdk::Key::Page_Up,
+    gdk::Key::Page_Down,
+];
+
+/// Whether a focused slider (the timeline menu's frame width) takes `key`
+/// itself: only its own unmodified navigation keys. Everything else still
+/// reaches the shortcuts, so Space keeps playing and Ctrl+Up still zooms.
+pub(super) fn slider_owns_key(
+    focus: Option<&gtk::Widget>,
+    key: gdk::Key,
+    state: gdk::ModifierType,
+) -> bool {
+    focus.is_some_and(|f| f.is::<gtk::Range>())
+        && !state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK)
+        && SLIDER_KEYS.contains(&key)
 }
 
 /// The keybinding editor, which is also the Ctrl+? shortcuts window: one list

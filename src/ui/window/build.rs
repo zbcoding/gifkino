@@ -52,6 +52,8 @@ pub(super) fn build(
         bands: strip.bands,
         play: transport.play,
         time: transport.time,
+        frame_button: transport.frame,
+        strip_adjustment: strip.scroll.hadjustment(),
         undo: header.undo,
         redo: header.redo,
         actions,
@@ -419,15 +421,30 @@ fn tool_rail(model: &App, sender: &ComponentSender<App>) -> Rail {
     rail.append(&crop_button);
     // A setting rather than a tool, so it sits apart from the tools above it.
     rail.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-    let snap_button = gtk::ToggleButton::builder()
-        .icon_name("view-grid-symbolic")
-        .active(model.snap)
-        .build();
+    let snap_icon = gtk::Image::from_icon_name("view-grid-symbolic");
+    // A check in the corner says the toggle is on, not just that it has
+    // pointer focus: a flat toggle's highlight is easy to miss in the rail.
+    let snap_check = gtk::Image::from_icon_name("object-select-symbolic");
+    snap_check.add_css_class("snap-badge");
+    snap_check.set_pixel_size(10);
+    snap_check.set_halign(gtk::Align::End);
+    snap_check.set_valign(gtk::Align::End);
+    snap_check.set_visible(model.snap);
+    let snap_overlay = gtk::Overlay::new();
+    snap_overlay.set_child(Some(&snap_icon));
+    snap_overlay.add_overlay(&snap_check);
+    let snap_button = gtk::ToggleButton::new();
+    snap_button.set_child(Some(&snap_overlay));
+    snap_button.set_active(model.snap);
     snap_button.add_css_class("flat");
     no_focus_steal(&snap_button);
     {
         let sender = sender.clone();
         snap_button.connect_clicked(move |_| sender.input(Msg::ToggleSnap));
+    }
+    {
+        let snap_check = snap_check.clone();
+        snap_button.connect_toggled(move |button| snap_check.set_visible(button.is_active()));
     }
     rail.append(&snap_button);
     Rail {
@@ -489,6 +506,8 @@ struct Transport {
     row: gtk::Box,
     play: gtk::Button,
     time: gtk::Label,
+    /// The frame on screen, between the clock and the scope toggles.
+    frame: gtk::Button,
     scope_buttons: [gtk::ToggleButton; 3],
 }
 
@@ -503,11 +522,23 @@ fn transport_row(sender: &ComponentSender<App>) -> Transport {
     time.add_css_class("dim-label");
     row.append(&play);
     row.append(&time);
+    let frame = gtk::Button::with_label("0 / 0");
+    frame.add_css_class("flat");
+    frame.add_css_class("dim-label");
+    frame.add_css_class("tnum");
+    frame.set_valign(gtk::Align::Center);
+    // Centred in the room between the clock and the scope buttons: it takes
+    // the row's spare width, so the scope buttons stay at the end.
+    frame.set_hexpand(true);
+    frame.set_halign(gtk::Align::Center);
+    // No tooltip here: `sync_tooltips` writes it with the key that does the
+    // same (`Action::RevealFrame`), so a rebind moves the hint.
+    connect(&frame, sender, || Msg::RevealPlayhead);
+    row.append(&frame);
 
     let scope_box = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     scope_box.add_css_class("linked");
     scope_box.set_halign(gtk::Align::End);
-    scope_box.set_hexpand(true);
     let this_frame = gtk::ToggleButton::with_label(t("This frame"));
     let all_frames = gtk::ToggleButton::with_label(t("All frames"));
     let range = gtk::ToggleButton::with_label(t("Range"));
@@ -534,6 +565,7 @@ fn transport_row(sender: &ComponentSender<App>) -> Transport {
         row,
         play,
         time,
+        frame,
         scope_buttons: [this_frame, all_frames, range],
     }
 }
@@ -555,7 +587,7 @@ struct StripArea {
 
 fn strip_area(model: &App, sender: &ComponentSender<App>) -> StripArea {
     let (strip, drop_dividers) = frame_strip(sender);
-    let frame_menu = FrameMenu::new(&strip, sender);
+    let frame_menu = FrameMenu::new(&strip, sender, &model.strip_zoom);
     let scope_mirror: Rc<RefCell<Vec<usize>>> = Rc::new(RefCell::new(Vec::new()));
     let (bands, bands_model) = overlay_bands(model, sender, &scope_mirror);
 
@@ -606,7 +638,12 @@ fn strip_area(model: &App, sender: &ComponentSender<App>) -> StripArea {
             bar.set_visible(adj.upper() > adj.page_size() + 1.0);
         });
     }
-    scroll.add_controller(strip_zoom_wheel(sender));
+    scroll.add_controller(strip_wheel(
+        sender,
+        &scroll.hadjustment(),
+        &bands_scroll,
+        model.strip_pitch.clone(),
+    ));
     StripArea {
         scroll,
         bar,
@@ -740,28 +777,59 @@ fn overlay_bands(
     (bands, bands_model)
 }
 
-/// Ctrl+wheel over the strip zooms the thumbnails; a plain wheel still
-/// scrolls it. Capture phase so it beats the scrolled window's own handler.
-fn strip_zoom_wheel(sender: &ComponentSender<App>) -> gtk::EventControllerScroll {
+/// Ctrl+wheel over the strip zooms the thumbnails; a plain wheel scrolls it
+/// sideways. The scrolled window cannot do that itself: its vertical policy
+/// is Never, so it has no vertical adjustment to hand a wheel to. Capture
+/// phase so it beats the scrolled window's own handler — which also means it
+/// runs before the band list nested inside, so a wheel over a band list with
+/// rows to scroll is handed on to it (`wheel_scrolls_bands`).
+fn strip_wheel(
+    sender: &ComponentSender<App>,
+    adjustment: &gtk::Adjustment,
+    bands_scroll: &gtk::ScrolledWindow,
+    pitch: Rc<Cell<f64>>,
+) -> gtk::EventControllerScroll {
     let wheel = gtk::EventControllerScroll::new(
         gtk::EventControllerScrollFlags::VERTICAL | gtk::EventControllerScrollFlags::DISCRETE,
     );
     wheel.set_propagation_phase(gtk::PropagationPhase::Capture);
-    let sender = sender.clone();
+    let over_bands = Rc::new(Cell::new(false));
+    {
+        let hover = gtk::EventControllerMotion::new();
+        let enter = over_bands.clone();
+        hover.connect_enter(move |_, _, _| enter.set(true));
+        let leave = over_bands.clone();
+        hover.connect_leave(move |_| leave.set(false));
+        bands_scroll.add_controller(hover);
+    }
+    let bands = bands_scroll.vadjustment();
+    let (sender, adjustment) = (sender.clone(), adjustment.clone());
     wheel.connect_scroll(move |controller, _, dy| {
-        if !controller
-            .current_event_state()
-            .contains(gdk::ModifierType::CONTROL_MASK)
-            || dy == 0.0
-        {
+        if dy == 0.0 {
             return glib::Propagation::Proceed;
         }
-        let factor = if dy < 0.0 {
-            STRIP_ZOOM_STEP
-        } else {
-            1.0 / STRIP_ZOOM_STEP
-        };
-        sender.input(Msg::StripZoom(factor));
+        if controller
+            .current_event_state()
+            .contains(gdk::ModifierType::CONTROL_MASK)
+        {
+            let factor = if dy < 0.0 {
+                STRIP_ZOOM_STEP
+            } else {
+                1.0 / STRIP_ZOOM_STEP
+            };
+            sender.input(Msg::StripZoom(factor));
+            return glib::Propagation::Stop;
+        }
+        if wheel_scrolls_bands(over_bands.get(), bands.upper(), bands.page_size()) {
+            return glib::Propagation::Proceed;
+        }
+        adjustment.set_value(wheel_offset(
+            adjustment.value(),
+            dy,
+            pitch.get(),
+            adjustment.upper(),
+            adjustment.page_size(),
+        ));
         glib::Propagation::Stop
     });
     wheel

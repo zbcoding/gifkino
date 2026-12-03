@@ -39,6 +39,53 @@ pub(super) fn strip_width(count: usize, pitch: f64) -> i32 {
     (count as f64 * pitch) as i32
 }
 
+/// The scroll offset that brings `frame` into view in a strip viewport
+/// `page` wide scrolled to `value`, or `None` when it already is. Cells sit
+/// `pitch` apart.
+pub(super) fn reveal_offset(value: f64, page: f64, frame: usize, pitch: f64) -> Option<f64> {
+    if page <= 0.0 || pitch <= 0.0 {
+        return None;
+    }
+    let left = frame as f64 * pitch;
+    let right = left + pitch;
+    if left < value {
+        Some(left)
+    } else if right > value + page {
+        Some(right - page)
+    } else {
+        None
+    }
+}
+
+/// Scroll the strip so `frame` is in view. Deferred to an idle: a strip that
+/// was just rebuilt has not been allocated yet, so its adjustment still
+/// describes the old content and would clamp the offset.
+pub(super) fn reveal_frame(adjustment: &gtk::Adjustment, frame: usize, pitch: f64) {
+    let adjustment = adjustment.clone();
+    glib::idle_add_local_once(move || {
+        if let Some(offset) =
+            reveal_offset(adjustment.value(), adjustment.page_size(), frame, pitch)
+        {
+            adjustment.set_value(offset);
+        }
+    });
+}
+
+/// Where a wheel notch of `dy` takes a strip scrolled to `value`, kept inside
+/// the content: the vertical-only scrolled window has no adjustment of its
+/// own to do this, so the wheel handler moves the horizontal one.
+pub(super) fn wheel_offset(value: f64, dy: f64, pitch: f64, upper: f64, page: f64) -> f64 {
+    let step = (pitch * STRIP_WHEEL_FRAMES).max(1.0);
+    (value + dy * step).clamp(0.0, (upper - page).max(0.0))
+}
+
+/// Whether a plain wheel belongs to the band list rather than the strip: the
+/// pointer is over it and it has rows hidden to scroll to (`upper` past its
+/// `page`). Otherwise the wheel scrolls the strip sideways, bands included.
+pub(super) fn wheel_scrolls_bands(over_bands: bool, upper: f64, page: f64) -> bool {
+    over_bands && upper > page + 1.0
+}
+
 /// Strip thumbnail textures by frame key and drawn width. A rebuild makes
 /// fresh cells for every frame, but most of the frames are the ones it
 /// showed before; their textures — and below 1x their rescaled copies — are
@@ -111,6 +158,15 @@ pub(super) fn next_strip_zoom(current: f64, factor: f64) -> f64 {
     } else {
         (current * factor).clamp(STRIP_ZOOM_MIN, STRIP_ZOOM_MAX)
     }
+}
+
+/// The width slider's step, and the granularity its handler keeps: one
+/// constant so the knob can never sit between values the readout rounds away.
+const ZOOM_SLIDER_STEP: f64 = 0.1;
+
+/// The width slider's readout: the zoom as a percentage of the 1x cell.
+fn zoom_percent(zoom: f64) -> String {
+    format!("{:.0}%", zoom * 100.0)
 }
 
 pub(super) fn texture_from(img: &image::RgbaImage) -> gdk::Texture {
@@ -291,10 +347,15 @@ pub(super) fn fill_frame_menus(frame_menu: &gio::Menu, selection_menu: &gio::Men
         }
         let import_section = gio::Menu::new();
         import_section.append(Some(t("Insert frames from file…")), Some("frame.add-image"));
+        let width_section = gio::Menu::new();
+        let width_item = gio::MenuItem::new(None, None);
+        width_item.set_attribute_value("custom", Some(&"strip-zoom".to_variant()));
+        width_section.append_item(&width_item);
         menu.remove_all();
         menu.append_section(None, &edit_section);
         menu.append_section(None, &move_section);
         menu.append_section(None, &import_section);
+        menu.append_section(None, &width_section);
     };
     fill(
         frame_menu,
@@ -318,6 +379,15 @@ pub(super) fn fill_frame_menus(frame_menu: &gio::Menu, selection_menu: &gio::Men
     );
 }
 
+/// Parent the width slider into `popover` unless it is already there. Every
+/// `set_menu_model` rebuilds the popover's sections and drops custom
+/// children, so the row is re-attached after each face is set.
+pub(super) fn attach_zoom_row(popover: &gtk::PopoverMenu, row: &gtk::Box) {
+    if row.parent().is_none() {
+        popover.add_child(row, "strip-zoom");
+    }
+}
+
 /// The strip's right-click popover, shared by every thumbnail: one per frame
 /// is a widget tree per thumbnail. Built once with the window, not with the
 /// strip — its `frame.*` actions read the right-clicked frame from `target`
@@ -332,12 +402,25 @@ pub(super) struct FrameMenu {
     selection_menu: gio::Menu,
     /// Which frame the last right-click landed on.
     target: Rc<Cell<usize>>,
+    /// Thumbnail-width slider in the menu's last section, and its readout.
+    zoom: gtk::Scale,
+    zoom_value: gtk::Label,
+    /// The slider's row, parented into the popover each time it opens: a
+    /// menu rebuild drops custom children, so it cannot be added once.
+    zoom_row: gtk::Box,
+    /// Set while `show_zoom` writes the slider, so its handler does not echo
+    /// the value back as a user edit.
+    syncing: Rc<Cell<bool>>,
 }
 
 impl FrameMenu {
     /// The popover, parented to `strip` alongside the `frame` actions its
     /// items name. Both faces are empty until the first `show_keys`.
-    pub(super) fn new(strip: &gtk::Box, sender: &ComponentSender<App>) -> Self {
+    pub(super) fn new(
+        strip: &gtk::Box,
+        sender: &ComponentSender<App>,
+        strip_zoom: &Rc<Cell<f64>>,
+    ) -> Self {
         let (frame_menu, selection_menu) = (gio::Menu::new(), gio::Menu::new());
         let popover = gtk::PopoverMenu::from_model(Some(&frame_menu));
         popover.set_parent(strip);
@@ -349,17 +432,79 @@ impl FrameMenu {
         }
         let target = Rc::new(Cell::new(0usize));
         strip.insert_action_group("frame", Some(&frame_actions(strip, &target, sender)));
+        // A slider cannot come from the menu model, so it is a custom item:
+        // the model names it "strip-zoom" and the popover owns the widget.
+        let zoom = gtk::Scale::with_range(
+            gtk::Orientation::Horizontal,
+            STRIP_ZOOM_MIN,
+            STRIP_ZOOM_MAX,
+            ZOOM_SLIDER_STEP,
+        );
+        zoom.set_value(strip_zoom.get());
+        zoom.set_draw_value(false);
+        zoom.set_hexpand(true);
+        zoom.set_size_request(180, -1);
+        let zoom_value = gtk::Label::new(Some(&zoom_percent(strip_zoom.get())));
+        zoom_value.add_css_class("tnum");
+        zoom_value.add_css_class("dim-label");
+        let zoom_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        zoom_row.set_margin_top(6);
+        zoom_row.set_margin_bottom(6);
+        zoom_row.set_margin_start(12);
+        zoom_row.set_margin_end(12);
+        // Translators: Timeline menu row; the slider beside it makes each
+        // frame thumbnail wider or narrower.
+        zoom_row.append(&gtk::Label::new(Some(&t("Frame width"))));
+        zoom_row.append(&zoom);
+        zoom_row.append(&zoom_value);
+        let syncing = Rc::new(Cell::new(false));
+        {
+            let (sender, syncing, zoom_value, strip_zoom) = (
+                sender.clone(),
+                syncing.clone(),
+                zoom_value.clone(),
+                strip_zoom.clone(),
+            );
+            zoom.connect_value_changed(move |scale| {
+                if syncing.get() {
+                    return;
+                }
+                // Each step re-scales every thumbnail, so snap to the
+                // slider's own step rather than every pixel a drag passes.
+                let zoom = (scale.value() / ZOOM_SLIDER_STEP).round() * ZOOM_SLIDER_STEP;
+                if (zoom - strip_zoom.get()).abs() < 0.001 {
+                    return;
+                }
+                zoom_value.set_label(&zoom_percent(zoom));
+                sender.input(Msg::SetStripZoom(zoom));
+            });
+        }
         FrameMenu {
             popover,
             frame_menu,
             selection_menu,
             target,
+            zoom,
+            zoom_value,
+            syncing,
+            zoom_row,
         }
     }
 
     /// Refill both faces with the chords `keys` binds.
     pub(super) fn show_keys(&self, keys: &Keymap) {
         fill_frame_menus(&self.frame_menu, &self.selection_menu, keys);
+    }
+
+    /// Show `zoom` on the width slider without echoing it back as an edit.
+    pub(super) fn show_zoom(&self, zoom: f64) {
+        if (self.zoom.value() - zoom).abs() < 0.001 {
+            return;
+        }
+        self.syncing.set(true);
+        self.zoom.set_value(zoom);
+        self.zoom_value.set_label(&zoom_percent(zoom));
+        self.syncing.set(false);
     }
 
     /// Open on `frame` at `(x, y)` in `cell`'s coordinates, with the face
@@ -371,6 +516,7 @@ impl FrameMenu {
         } else {
             &self.frame_menu
         }));
+        attach_zoom_row(&self.popover, &self.zoom_row);
         let at = gtk::graphene::Point::new(x as f32, y as f32);
         let point = self
             .popover

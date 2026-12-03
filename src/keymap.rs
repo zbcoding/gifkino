@@ -42,6 +42,7 @@ pub enum Action {
     StripZoomIn,
     StripZoomOut,
     StripZoomReset,
+    RevealFrame,
     MirrorHorizontal,
     MirrorVertical,
     FadeIn,
@@ -52,7 +53,7 @@ pub enum Action {
 use Action::*;
 
 /// Order is the order the shortcuts window lists them in.
-pub const ACTIONS: [Action; 29] = [
+pub const ACTIONS: [Action; 30] = [
     Open,
     Export,
     Undo,
@@ -77,6 +78,7 @@ pub const ACTIONS: [Action; 29] = [
     StripZoomIn,
     StripZoomOut,
     StripZoomReset,
+    RevealFrame,
     MirrorHorizontal,
     MirrorVertical,
     FadeIn,
@@ -112,6 +114,7 @@ impl Action {
             StripZoomIn => "strip-zoom-in",
             StripZoomOut => "strip-zoom-out",
             StripZoomReset => "strip-zoom-reset",
+            RevealFrame => "reveal-frame",
             MirrorHorizontal => "mirror-horizontal",
             MirrorVertical => "mirror-vertical",
             FadeIn => "fade-in",
@@ -152,6 +155,8 @@ impl Action {
             // Translators: Makes the frame thumbnails in the timeline strip smaller.
             StripZoomOut => n("Zoom out the frame strip"),
             StripZoomReset => n("Reset the frame strip zoom"),
+            // Translators: Scrolls the timeline strip to the frame on screen.
+            RevealFrame => n("Show this frame in the timeline"),
             // Translators: Flips the frames in scope left to right.
             MirrorHorizontal => n("Mirror horizontally"),
             // Translators: Flips the frames in scope top to bottom.
@@ -172,7 +177,7 @@ impl Action {
             ToolText | ToolRect | ToolEllipse | ToolArrow | ToolCrop | ToggleSnap => n("Tools"),
             FrameDelete | FrameDuplicate | FrameReverse | ZoomToSelection => n("Frames"),
             FrameCut | FrameCopy | FramePaste => n("Frames"),
-            StripZoomIn | StripZoomOut | StripZoomReset => n("Frames"),
+            StripZoomIn | StripZoomOut | StripZoomReset | RevealFrame => n("Frames"),
             // Translators: Menu and shortcut group for mirror, fade and loop cross-fade.
             MirrorHorizontal | MirrorVertical | FadeIn | FadeOut | LoopFade => n("Effects"),
         }
@@ -493,6 +498,7 @@ impl Default for Keymap {
         set(StripZoomIn, &["Ctrl+Up", "Ctrl+plus", "Ctrl+equal"]);
         set(StripZoomOut, &["Ctrl+Down", "Ctrl+minus"]);
         set(StripZoomReset, &["Ctrl+0"]);
+        set(RevealFrame, &["F"]);
         for effect in [MirrorHorizontal, MirrorVertical, FadeIn, FadeOut, LoopFade] {
             set(effect, &[]);
         }
@@ -756,6 +762,17 @@ mod tests {
         assert!(
             conflicts.contains(&Export) && conflicts.contains(&Undo),
             "{conflicts:?}"
+        );
+    }
+
+    /// F scrolls the strip to the frame on screen, like clicking the frame
+    /// readout, and nothing else ships on it.
+    #[test]
+    fn f_shows_the_frame_on_screen_in_the_timeline() {
+        let map = Keymap::default();
+        assert_eq!(
+            map.actions_for(&Chord::new(false, false, false, "f")),
+            vec![RevealFrame]
         );
     }
 

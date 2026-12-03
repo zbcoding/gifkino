@@ -78,6 +78,7 @@ impl Component for App {
             Msg::TogglePlay => self.toggle_play(&sender),
             Msg::Tick => self.tick(&sender),
             Msg::Seek(i) => self.seek(i),
+            Msg::RevealPlayhead => self.reveal.set(true),
             Msg::ExtendSelection(i) => self.extend_selection(i),
             Msg::ToggleSelection(i) => self.toggle_selection(i),
             Msg::SetScope(choice) => self.set_scope(choice),
@@ -133,6 +134,9 @@ impl Component for App {
             Msg::StripZoom(factor) => self
                 .strip_zoom
                 .set(next_strip_zoom(self.strip_zoom.get(), factor)),
+            Msg::SetStripZoom(zoom) => self
+                .strip_zoom
+                .set(zoom.clamp(STRIP_ZOOM_MIN, STRIP_ZOOM_MAX)),
         }
     }
 

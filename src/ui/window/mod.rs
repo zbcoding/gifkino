@@ -73,6 +73,9 @@ const THUMB_SPACING: i32 = 4;
 const STRIP_ZOOM_MIN: f64 = 0.2;
 const STRIP_ZOOM_MAX: f64 = 3.0;
 const STRIP_ZOOM_STEP: f64 = 1.2;
+/// Frames a plain wheel notch moves the strip by; scaled with the thumbnail
+/// pitch so one notch is the same handful of frames at any zoom.
+const STRIP_WHEEL_FRAMES: f64 = 3.0;
 /// How long the settings have to sit still before a size measurement starts. A
 /// measurement spawns ffmpeg and encodes for real, so it waits for the user to
 /// stop moving rather than chasing every keystroke.
@@ -117,6 +120,9 @@ pub const CSS: &str = "
    Overlay child of the thumbnail so it paints on top of the picture. */
 .drop-divider { background: @accent_bg_color; }
 .tnum { font-feature-settings: 'tnum'; }
+/* The check on the snap toggle's grid icon: the accent says the setting is
+   on even where the flat toggle's highlight is hard to see. */
+.snap-badge { color: @accent_bg_color; }
 .bind-conflict { color: @error_color; }
 /* A quick colour in the picker (`ui::color`) is its patch and nothing else:
    the theme's button padding would make a palette of sixteen twice as wide
@@ -179,6 +185,8 @@ pub enum Msg {
     /// the document has moved on since.
     Estimate(u64),
     Export,
+    /// Bring the frame on screen into view in the strip.
+    RevealPlayhead,
     /// The save dialog came back with a path: the snapshot is in hand, so
     /// claim the bar and encode off the main thread. Separate from `Export`
     /// so a cancelled dialog leaves no bar behind.
@@ -338,6 +346,9 @@ pub enum Msg {
     /// Scale the timeline strip's thumbnails. `.0` multiplies the current zoom;
     /// `0.0` is the reset sentinel back to 1×.
     StripZoom(f64),
+    /// Set the strip's thumbnail zoom outright, as the timeline menu's
+    /// slider does; clamped to the same bounds as `StripZoom`.
+    SetStripZoom(f64),
 }
 
 impl Msg {
@@ -838,6 +849,9 @@ pub struct App {
     /// decodes have to survive the splice too, so the landing check reads the
     /// same number the plan was measured against.
     import_budget: Option<usize>,
+    /// Set by a click on the frame readout: bring the playhead into view in
+    /// the strip on the next view sync, once the strip's layout is current.
+    reveal: Cell<bool>,
     /// Cut or copied frames, waiting for a paste. App-local rather than the
     /// system clipboard: what a paste needs is the frame with its delay and
     /// its cached thumbnail, and a GIF frame has no interchange format that
@@ -892,6 +906,11 @@ pub struct Widgets {
     play: gtk::Button,
     time: gtk::Label,
     undo: gtk::Button,
+    /// The frame on screen, beside the clock; a click brings it into view in
+    /// the strip.
+    frame_button: gtk::Button,
+    /// The strip's horizontal adjustment, for scrolling it to a frame.
+    strip_adjustment: gtk::Adjustment,
     redo: gtk::Button,
     export: gtk::Button,
     actions: gio::SimpleActionGroup,
@@ -998,6 +1017,7 @@ impl App {
             rev: 0,
             import_at: None,
             import_budget: None,
+            reveal: Cell::new(false),
             clipboard: Vec::new(),
         }
     }

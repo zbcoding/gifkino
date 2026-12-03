@@ -490,6 +490,86 @@ fn the_clock_reads_the_start_of_the_frame_on_screen() {
     assert_eq!(fps_of(&doc_with_delays(&[])), 0, "no duration, no rate");
 }
 
+/// The frame readout scrolls the strip only as far as it must: a frame
+/// already in view leaves the strip alone.
+#[test]
+fn revealing_a_frame_scrolls_only_when_it_is_out_of_view() {
+    use super::strip::reveal_offset;
+    // 100px cells in a 300px viewport.
+    assert_eq!(reveal_offset(0.0, 300.0, 1, 100.0), None, "already in view");
+    assert_eq!(reveal_offset(0.0, 300.0, 0, 100.0), None, "first cell");
+    assert_eq!(
+        reveal_offset(0.0, 300.0, 3, 100.0),
+        Some(100.0),
+        "just past the right edge"
+    );
+    assert_eq!(
+        reveal_offset(500.0, 300.0, 2, 100.0),
+        Some(200.0),
+        "just before the left edge"
+    );
+    assert_eq!(reveal_offset(0.0, 0.0, 5, 100.0), None, "no viewport yet");
+    assert_eq!(
+        reveal_offset(0.0, 300.0, 5, 0.0),
+        None,
+        "no cells to measure"
+    );
+}
+
+/// A wheel notch moves the strip by a few frames, in the wheel's direction,
+/// and never past either end of the content.
+#[test]
+fn the_wheel_scrolls_the_strip_within_its_content() {
+    use super::strip::wheel_offset;
+    // 100px cells, 1000px of content in a 300px viewport.
+    let (upper, page) = (1000.0, 300.0);
+    assert_eq!(
+        wheel_offset(0.0, 1.0, 100.0, upper, page),
+        300.0,
+        "one notch is three frames"
+    );
+    assert_eq!(
+        wheel_offset(300.0, -1.0, 100.0, upper, page),
+        0.0,
+        "back up"
+    );
+    assert_eq!(
+        wheel_offset(0.0, 1.0, 50.0, upper, page),
+        150.0,
+        "zoomed out moves fewer pixels"
+    );
+    assert_eq!(
+        wheel_offset(0.0, -1.0, 100.0, upper, page),
+        0.0,
+        "no overscroll"
+    );
+    assert_eq!(
+        wheel_offset(690.0, 1.0, 100.0, upper, page),
+        700.0,
+        "stops at the last page"
+    );
+}
+
+/// The strip takes the plain wheel for sideways scrolling, but not over a
+/// band list that has rows hidden below: that list scrolls up and down, and
+/// the strip's capture-phase handler would otherwise swallow its wheel.
+#[test]
+fn a_scrollable_band_list_keeps_its_wheel() {
+    use super::strip::wheel_scrolls_bands;
+    assert!(
+        wheel_scrolls_bands(true, 200.0, 90.0),
+        "rows below the fold"
+    );
+    assert!(
+        !wheel_scrolls_bands(true, 90.0, 90.0),
+        "every row shown: nothing to scroll"
+    );
+    assert!(
+        !wheel_scrolls_bands(false, 200.0, 90.0),
+        "pointer over the frames"
+    );
+}
+
 fn doc_with_delays(delays: &[u16]) -> Document {
     let mut d = doc(delays.len());
     for (frame, cs) in d.frames.iter_mut().zip(delays) {
@@ -956,6 +1036,30 @@ fn a_text_entry_keeps_its_own_keystrokes_but_a_button_does_not() {
     );
 }
 
+/// The frame-width slider in the timeline menu moves on its arrow keys
+/// instead of the shortcuts taking them, but Space (play/pause) and chords
+/// such as Ctrl+Up (strip zoom) still go to the shortcuts.
+fn a_focused_slider_keeps_only_its_navigation_keys() {
+    let slider = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 1.0, 0.1);
+    let focus = Some(slider.upcast_ref::<gtk::Widget>());
+    let none = gdk::ModifierType::empty();
+    assert!(slider_owns_key(focus, gdk::Key::Left, none));
+    assert!(slider_owns_key(focus, gdk::Key::Page_Down, none));
+    assert!(
+        !slider_owns_key(focus, gdk::Key::space, none),
+        "Space still plays"
+    );
+    assert!(
+        !slider_owns_key(focus, gdk::Key::Up, gdk::ModifierType::CONTROL_MASK),
+        "Ctrl+Up still zooms the strip"
+    );
+    let button = gtk::Button::with_label("T");
+    assert!(
+        !slider_owns_key(Some(button.upcast_ref()), gdk::Key::Left, none),
+        "only a slider keeps arrows"
+    );
+}
+
 /// Clicking a toolbar button should not park the focus on it either, so the
 /// keys the canvas cares about keep working after a tool is picked.
 fn a_clicked_toolbar_button_does_not_keep_the_keyboard_focus() {
@@ -1372,6 +1476,28 @@ fn the_frame_menu_shows_what_the_keymap_binds() {
     assert_eq!(accel_of(&delete), None);
 }
 
+/// Both faces of the timeline menu end with the custom item the width
+/// slider attaches to; a face without it silently loses the slider.
+#[test]
+fn both_frame_menus_carry_the_width_slider() {
+    let (frame_menu, selection_menu) = (gio::Menu::new(), gio::Menu::new());
+    fill_frame_menus(&frame_menu, &selection_menu, &Keymap::default());
+    for menu in [&frame_menu, &selection_menu] {
+        let has_slider = (0..menu.n_items())
+            .filter_map(|i| menu.item_link(i, "section"))
+            .any(|section| {
+                (0..section.n_items()).any(|j| {
+                    section
+                        .item_attribute_value(j, "custom", None)
+                        .and_then(|value| value.str().map(str::to_string))
+                        .as_deref()
+                        == Some("strip-zoom")
+                })
+            });
+        assert!(has_slider, "the slider's slot is in every face");
+    }
+}
+
 /// Regression: adding an overlay hung the app. `update_view` sets the
 /// outline colour before the outline width, so the colour button's handler
 /// read a width of zero and sent `Outline(None)` — which the model *did*
@@ -1392,8 +1518,10 @@ fn gtk_widget_regressions() {
     the_tool_icons_resolve();
     the_shortcuts_controller_runs_before_the_focused_widget();
     a_text_entry_keeps_its_own_keystrokes_but_a_button_does_not();
+    a_focused_slider_keeps_only_its_navigation_keys();
     a_clicked_toolbar_button_does_not_keep_the_keyboard_focus();
     thumb_children_skips_the_frames_popover();
+    the_width_slider_is_parented_after_the_menu_model_is_set();
     the_layer_list_is_bounded_by_its_own_row_height();
     the_layer_list_bounds_survive_the_list_emptying();
     the_strip_viewport_does_not_chase_the_focus();
@@ -1911,6 +2039,38 @@ fn thumb_children_skips_the_frames_popover() {
         assert_eq!(want.upcast_ref::<gtk::Widget>(), got, "order preserved");
     }
     popover.unparent();
+}
+
+/// The width slider is a custom menu child: GTK only parents it once the
+/// menu model names its slot, and a model change rebuilds the menu and
+/// drops it, so every open has to re-attach it.
+fn the_width_slider_is_parented_after_the_menu_model_is_set() {
+    let menu = gio::Menu::new();
+    let popover = gtk::PopoverMenu::from_model(Some(&menu));
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    assert!(!popover.add_child(&row, "strip-zoom"), "no slot yet");
+
+    let item = gio::MenuItem::new(None, None);
+    item.set_attribute_value("custom", Some(&"strip-zoom".to_variant()));
+    menu.append_item(&item);
+    popover.set_menu_model(Some(&menu));
+    attach_zoom_row(&popover, &row);
+    assert!(row.parent().is_some(), "attached once the slot exists");
+    attach_zoom_row(&popover, &row);
+    assert!(row.parent().is_some(), "a second attach is a no-op");
+
+    popover.set_menu_model(Some(&gio::Menu::new()));
+    assert!(row.parent().is_none(), "a model change drops the child");
+    attach_zoom_row(&popover, &row);
+    assert!(
+        row.parent().is_none(),
+        "nothing to attach to in an empty menu"
+    );
+
+    popover.set_menu_model(Some(&menu));
+    attach_zoom_row(&popover, &row);
+    assert!(row.parent().is_some(), "the next open re-attaches it");
+    row.unparent();
 }
 
 /// The delay field after Smart remove: type a delay for one frame, click
