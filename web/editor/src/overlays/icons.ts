@@ -21,6 +21,8 @@ export function toolIcon(tool: Tool | "crop"): SVGSVGElement {
 /** view-grid-symbolic */
 export const GRID =
   "M1 1h6v6H1zm2 2v2h2V3zm6-2h6v6H9zm2 2v2h2V3zM1 9h6v6H1zm2 2v2h2v-2zm6-2h6v6H9zm2 2v2h2v-2z";
+/** object-select-symbolic */
+export const CHECK = "M6 11 2.5 7.5 1 9l5 5 8-9-1.5-1.5z";
 /** pan-down-symbolic, the split button's arrow */
 export const PAN_DOWN = "M4 6h8l-4 5z";
 /** go-up-symbolic */

@@ -12,6 +12,7 @@ import {
   chordLabel,
   defaultKeymap,
   keymapText,
+  sliderOwnsKey,
 } from "./keymap";
 import type { Keymap } from "./keymap";
 
@@ -61,7 +62,7 @@ export function install(app: App): void {
     "keydown",
     (event) => {
       // Cmd chords belong to the browser and the OS; the keymap has no Super.
-      if (event.defaultPrevented || event.metaKey || focusOwnsKeys(event.target)) return;
+      if (event.defaultPrevented || event.metaKey || focusOwnsKeys(event)) return;
       const chord = chordFromEvent(event);
       const actions = chord ? actionsFor(keymap, chord) : [];
       if (actions.length === 0) return;
@@ -81,7 +82,7 @@ const KEYLESS_INPUTS: Record<string, true> = {
   color: true,
   file: true,
   radio: true,
-  range: true,
+  // `range` takes its navigation keys only: see `sliderOwnsKey`.
   reset: true,
   submit: true,
 };
@@ -89,11 +90,16 @@ const KEYLESS_INPUTS: Record<string, true> = {
 /**
  * Desktop `focus_owns_keys`: a text field keeps its keystrokes (typing "a" in
  * a caption must not add an arrow), and so does anything in a dialog. A button
- * does not: it would eat Space, which is play/pause.
+ * does not: it would eat Space, which is play/pause. A slider keeps only its
+ * arrow, Home/End and Page keys (desktop `slider_owns_key`).
  */
-function focusOwnsKeys(target: EventTarget | null): boolean {
+function focusOwnsKeys(event: KeyboardEvent): boolean {
+  const { target } = event;
   if (document.querySelector("dialog:modal")) return true;
   if (!(target instanceof HTMLElement)) return false;
-  if (target instanceof HTMLInputElement) return !KEYLESS_INPUTS[target.type];
+  if (target instanceof HTMLInputElement) {
+    if (target.type === "range") return sliderOwnsKey(event);
+    return !KEYLESS_INPUTS[target.type];
+  }
   return target.isContentEditable || target.closest("textarea, select, dialog") !== null;
 }

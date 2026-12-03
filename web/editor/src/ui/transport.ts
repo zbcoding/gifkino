@@ -5,26 +5,42 @@ import { fps, timecode } from "../format";
 import { fill, t } from "../i18n";
 import { elapsedCs } from "../state";
 import type { Scope } from "../state";
-import { commandButton, h, icon } from "./dom";
+import { commandButton, h, icon, tip } from "./dom";
 import { PAUSE, PLAY } from "./icons";
 
 export function createTransport(app: App, slot: HTMLElement): HTMLElement {
   const playIcon = icon(PLAY);
   const play = commandButton(app, "play-pause", playIcon, "icon-button");
   const time = h("span", { class: "time" });
+  const frame = h(
+    "button",
+    {
+      class: "flat frame-readout",
+      type: "button",
+      onclick: () => void app.runCommand("reveal-frame"),
+    },
+    "",
+  );
 
   const sync = () => {
     const { doc, playing } = app.state;
     playIcon.querySelector("path")!.setAttribute("d", playing ? PAUSE : PLAY);
+    frame.title = tip(app, t("Show this frame in the timeline"), "reveal-frame");
     time.textContent = fill(t("{elapsed} / {total} · {fps} fps"), {
       elapsed: timecode(elapsedCs(app.state)),
       total: timecode(doc?.durationCs ?? 0),
       fps: fps(doc?.frameCount ?? 0, doc?.durationCs ?? 0),
     });
+    const count = doc?.frameCount ?? 0;
+    frame.textContent = fill(t("{frame} / {total}"), {
+      frame: String(Math.min(app.state.playhead + 1, count)),
+      total: String(count),
+    });
+    frame.disabled = count === 0;
   };
   sync();
   app.store.subscribe(sync);
-  return h("div", { class: "transport" }, play, time, h("span", { class: "spacer" }), slot);
+  return h("div", { class: "transport" }, play, time, frame, slot);
 }
 
 /** The scope toggle: which frames an edit in "this scope" reaches. */

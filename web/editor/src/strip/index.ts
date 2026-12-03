@@ -33,4 +33,11 @@ export function install(app: App): void {
   for (const [id, label, factor] of zooms) {
     app.registerCommand({ id, label, run: () => strip.zoomBy(factor) });
   }
+  app.registerCommand({
+    id: "reveal-frame",
+    // Translators: Scrolls the timeline strip to the frame on screen.
+    label: "Show this frame in the timeline",
+    enabled: (state) => (state.doc?.frameCount ?? 0) > 0,
+    run: () => strip.reveal(app.state.playhead),
+  });
 }

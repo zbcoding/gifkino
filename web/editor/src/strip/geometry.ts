@@ -9,8 +9,8 @@ export const THUMB_SPACING = 4;
 export const BAND_H = 18;
 /** How many overlay rows show before the band area scrolls behind an expander. */
 export const BANDS_COLLAPSED_ROWS = 5;
-const STRIP_ZOOM_MIN = 0.2;
-const STRIP_ZOOM_MAX = 3;
+export const STRIP_ZOOM_MIN = 0.2;
+export const STRIP_ZOOM_MAX = 3;
 export const STRIP_ZOOM_STEP = 1.2;
 
 /** Core `thumb_size`: a `w`×`h` frame fitted to the thumbnail box, at least a pixel each way. */
@@ -41,6 +41,41 @@ export function cellPitch(thumbWidth: number, zoom: number): number {
 export function gapAt(x: number, pitch: number, cellWidth: number, count: number): number {
   const past = Math.floor((x - cellWidth / 2) / pitch) + 1;
   return Math.max(0, Math.min(past, count));
+}
+
+/**
+ * The scroll offset that brings `frame` into view in a strip viewport
+ * `page` wide scrolled to `value`, or `null` when it already is. Cells sit
+ * `pitch` apart. Desktop `strip::reveal_offset`.
+ */
+export function revealOffset(
+  value: number,
+  page: number,
+  frame: number,
+  pitch: number,
+): number | null {
+  if (page <= 0 || pitch <= 0) return null;
+  const left = frame * pitch;
+  const right = left + pitch;
+  if (left < value) return left;
+  if (right > value + page) return right - page;
+  return null;
+}
+
+/** CSS pixels one wheel line scrolls, for `WheelEvent.DOM_DELTA_LINE` deltas. */
+const WHEEL_LINE_PX = 16;
+
+/**
+ * How far a wheel event scrolls the strip sideways, or `null` to leave it to
+ * the browser. Only a mostly vertical wheel is turned sideways: a trackpad
+ * swipe that is mostly sideways already scrolls the strip natively, and
+ * cancelling it for its vertical drift would throw its `dx` away. `mode` is
+ * `WheelEvent.deltaMode` (0 pixels, 1 lines, 2 pages); `page` the strip's width.
+ */
+export function sidewaysWheel(dx: number, dy: number, mode: number, page: number): number | null {
+  if (Math.abs(dy) <= Math.abs(dx)) return null;
+  const unit = mode === 1 ? WHEEL_LINE_PX : mode === 2 ? page : 1;
+  return dy * unit;
 }
 
 /** The strip zoom after `factor` (`0` resets to 1×), clamped to its bounds. */

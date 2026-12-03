@@ -10,7 +10,7 @@ import { h, icon, tip } from "../ui/dom";
 import type { Tool } from "../wasm/gifkino_wasm.js";
 import type { Actions } from "./actions";
 import { TOOL_LABELS } from "./actions";
-import { GRID, PAN_DOWN, toolIcon } from "./icons";
+import { CHECK, GRID, PAN_DOWN, toolIcon } from "./icons";
 import { CROP_TOOL, cropArmed } from "./local";
 import type { Local } from "./local";
 
@@ -108,7 +108,10 @@ function createRail(app: App, local: Store<Local>, actions: Actions): HTMLElemen
   const shapeButton = h("div", { class: "split-button" }, shapeMain, shapeArrow, shapeList);
 
   const crop = railButton(toolIcon("crop"), () => void app.runCommand("tool-crop"));
+  const snapCheck = icon(CHECK);
+  snapCheck.classList.add("snap-check");
   const snap = railButton(icon(GRID), () => void app.runCommand("toggle-snap"));
+  snap.append(snapCheck);
 
   const sync = () => {
     const { state } = app;
@@ -122,6 +125,7 @@ function createRail(app: App, local: Store<Local>, actions: Actions): HTMLElemen
     crop.disabled = !loaded(state);
     crop.classList.toggle("active", cropArmed(app));
     snap.classList.toggle("active", local.state.snap);
+    snapCheck.classList.toggle("on", local.state.snap);
   };
   sync();
   app.store.subscribe(sync);

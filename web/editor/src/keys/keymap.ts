@@ -43,6 +43,7 @@ export const ACTIONS: readonly Action[] = [
   action("strip-zoom-in", "Zoom in the frame strip", "Frames"),
   action("strip-zoom-out", "Zoom out the frame strip", "Frames"),
   action("strip-zoom-reset", "Reset the frame strip zoom", "Frames"),
+  action("reveal-frame", "Show this frame in the timeline", "Frames"),
   action("mirror-horizontal", "Mirror horizontally", "Effects"),
   action("mirror-vertical", "Mirror vertically", "Effects"),
   action("fade-in", "Fade in…", "Effects"),
@@ -95,6 +96,7 @@ const DEFAULT_CHORDS: Record<string, string[]> = {
   "strip-zoom-in": ["Ctrl+Up", "Ctrl+plus", "Ctrl+equal"],
   "strip-zoom-out": ["Ctrl+Down", "Ctrl+minus"],
   "strip-zoom-reset": ["Ctrl+0"],
+  "reveal-frame": ["F"],
 };
 
 export function defaultKeymap(): Keymap {
@@ -234,6 +236,27 @@ export function chordFromEvent(event: KeyEventLike): Chord | null {
 export function modsFromEvent(event: KeyEventLike): Mods | null {
   const mods = { ctrl: event.ctrlKey, shift: event.shiftKey, alt: event.altKey };
   return addModifier(mods, event.key === "Control" ? "ctrl" : event.key) ? mods : null;
+}
+
+/** Keys a focused slider moves on (desktop `SLIDER_KEYS`). */
+const SLIDER_KEYS: Record<string, true> = {
+  ArrowLeft: true,
+  ArrowRight: true,
+  ArrowUp: true,
+  ArrowDown: true,
+  Home: true,
+  End: true,
+  PageUp: true,
+  PageDown: true,
+};
+
+/**
+ * Desktop `slider_owns_key`: a focused slider (the timeline menu's frame
+ * width) takes only its own unmodified navigation keys; Space still plays and
+ * Ctrl+Up still zooms the strip.
+ */
+export function sliderOwnsKey(event: KeyEventLike): boolean {
+  return !event.ctrlKey && !event.altKey && SLIDER_KEYS[event.key] === true;
 }
 
 /**

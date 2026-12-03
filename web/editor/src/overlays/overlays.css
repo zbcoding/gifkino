@@ -18,6 +18,27 @@
   height: 16px;
 }
 
+.rail-button {
+  position: relative;
+}
+
+/* The check on the snap toggle's grid icon: the accent says the setting is
+   on even where the flat toggle's highlight is hard to see. */
+.rail-button .snap-check {
+  display: none;
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 8px;
+  height: 8px;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.rail-button .snap-check.on {
+  display: block;
+}
+
 .split-button {
   display: flex;
 }

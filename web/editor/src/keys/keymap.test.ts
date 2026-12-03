@@ -10,6 +10,7 @@ import {
   keymapText,
   modsFromEvent,
   parseChord,
+  sliderOwnsKey,
 } from "./keymap";
 
 const press = (key: string, mods: { ctrl?: boolean; shift?: boolean; alt?: boolean } = {}) => ({
@@ -97,6 +98,18 @@ describe("keymap", () => {
   });
 
   test("every desktop action is listed once", () => {
-    expect(new Set(ACTIONS.map(({ id }) => id)).size).toBe(29);
+    expect(new Set(ACTIONS.map(({ id }) => id)).size).toBe(30);
+  });
+
+  test("F shows the frame on screen in the timeline, and nothing else", () => {
+    expect(actionsFor(defaultKeymap(), chordFromEvent(press("f"))!)).toEqual(["reveal-frame"]);
+    expect(conflicts(defaultKeymap()).has("reveal-frame")).toBe(false);
+  });
+
+  test("a focused slider keeps its arrows but not Space or the zoom chords", () => {
+    expect(sliderOwnsKey(press("ArrowLeft"))).toBe(true);
+    expect(sliderOwnsKey(press("PageDown"))).toBe(true);
+    expect(sliderOwnsKey(press(" "))).toBe(false);
+    expect(sliderOwnsKey(press("ArrowUp", { ctrl: true }))).toBe(false);
   });
 });

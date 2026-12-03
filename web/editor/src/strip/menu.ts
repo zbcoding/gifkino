@@ -12,16 +12,21 @@ export interface MenuItem {
   accel?: boolean;
 }
 
+/** A section entry: a command item, or a control the caller builds (the width slider). */
+export type MenuEntry = MenuItem | HTMLElement;
+
 export interface ContextMenu {
   element: HTMLElement;
   /** Open at the pointer with `sections` split by separators. */
-  open(event: MouseEvent, sections: MenuItem[][]): void;
+  open(event: MouseEvent, sections: MenuEntry[][]): void;
 }
 
 export function createContextMenu(app: App): ContextMenu {
   const element = h("div", { class: "menu-popover", popover: "auto" });
 
-  const item = ({ label, command, accel }: MenuItem) => {
+  const item = (entry: MenuEntry) => {
+    if (entry instanceof HTMLElement) return entry;
+    const { label, command, accel } = entry;
     const registered = app.commands.get(command);
     const chord = accel ? app.shortcutFor(command) : null;
     return h(
@@ -39,7 +44,7 @@ export function createContextMenu(app: App): ContextMenu {
     );
   };
 
-  const open = (event: MouseEvent, sections: MenuItem[][]) => {
+  const open = (event: MouseEvent, sections: MenuEntry[][]) => {
     element.replaceChildren(
       ...sections.map((section) => h("div", { class: "menu-section" }, ...section.map(item))),
     );

@@ -221,6 +221,27 @@ button.active {
   color: var(--dim);
 }
 
+.menu-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+.menu-slider {
+  flex: 1;
+  min-width: 120px;
+  accent-color: var(--accent);
+}
+
+.menu-slider-value {
+  min-width: 3ch;
+  text-align: end;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Busy bar */
 .busy {
   display: flex;
@@ -330,11 +351,16 @@ button.active {
   gap: 8px;
 }
 
-.transport .spacer {
-  flex: 1;
+.time {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
 }
 
-.time {
+/* The frame on screen, centred between the clock and the scope buttons at
+   its own width: auto margins share the free space, so the flat button's
+   hover and click area stay on the text. */
+.frame-readout {
+  margin-inline: auto;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
 }

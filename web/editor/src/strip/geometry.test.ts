@@ -1,5 +1,14 @@
 import { describe, expect, test } from "vite-plus/test";
-import { bandAt, cellPitch, gapAt, nextStripZoom, packRows, thumbSize } from "./geometry";
+import {
+  bandAt,
+  cellPitch,
+  gapAt,
+  nextStripZoom,
+  packRows,
+  revealOffset,
+  sidewaysWheel,
+  thumbSize,
+} from "./geometry";
 
 describe("strip geometry", () => {
   test("thumbnails fit the 72 px box on their long side, like the core's", () => {
@@ -23,6 +32,23 @@ describe("strip geometry", () => {
     expect(nextStripZoom(2.9, 1.2)).toBe(3);
     expect(nextStripZoom(0.21, 1 / 1.2)).toBe(0.2);
     expect(nextStripZoom(2.5, 0)).toBe(1);
+  });
+
+  test("revealing a frame scrolls only as far as it must", () => {
+    // 100px cells in a 300px viewport.
+    expect(revealOffset(0, 300, 1, 100)).toBeNull();
+    expect(revealOffset(0, 300, 3, 100)).toBe(100);
+    expect(revealOffset(500, 300, 2, 100)).toBe(200);
+    expect(revealOffset(0, 0, 5, 100)).toBeNull();
+  });
+
+  test("a mostly vertical wheel scrolls sideways; a sideways swipe is left alone", () => {
+    expect(sidewaysWheel(0, 100, 0, 800)).toBe(100);
+    expect(sidewaysWheel(0, -3, 1, 800)).toBe(-48);
+    expect(sidewaysWheel(0, 1, 2, 800)).toBe(800);
+    // A trackpad swipe that is mostly sideways keeps its native scroll.
+    expect(sidewaysWheel(40, 10, 0, 800)).toBeNull();
+    expect(sidewaysWheel(0, 0, 0, 800)).toBeNull();
   });
 });
 

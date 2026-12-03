@@ -8,7 +8,18 @@ import { framesInScope } from "../state";
 import type { AppState } from "../state";
 import { h, icon } from "../ui/dom";
 import type { DocSnapshot } from "../worker/protocol";
-import { cellPitch, gapAt, nextStripZoom, STRIP_ZOOM_STEP, thumbSize, zoomed } from "./geometry";
+import {
+  cellPitch,
+  gapAt,
+  nextStripZoom,
+  revealOffset,
+  sidewaysWheel,
+  STRIP_ZOOM_MAX,
+  STRIP_ZOOM_MIN,
+  STRIP_ZOOM_STEP,
+  thumbSize,
+  zoomed,
+} from "./geometry";
 import { createContextMenu } from "./menu";
 import type { MenuItem } from "./menu";
 import {
@@ -56,6 +67,11 @@ export interface Strip {
   scroller: HTMLElement;
   /** Distance from one cell to the next, where the bands put their columns. */
   readonly pitch: number;
+  readonly zoom: number;
+  /** Set the zoom outright, as the width slider does; clamped to its bounds. */
+  setZoom(value: number): void;
+  /** Scroll the strip so `frame` is in view (desktop `Msg::RevealPlayhead`). */
+  reveal(frame: number): void;
   zoomBy(factor: number): void;
   /** Called after the cells change size: a rebuild or a zoom. */
   onLayout(listener: () => void): void;
@@ -119,6 +135,32 @@ function frameMenu(onSelection: boolean): MenuItem[][] {
     moves,
     [{ label: t("Insert frames from file…"), command: "frame-insert-file" }],
   ];
+}
+
+/** The width slider's readout: the zoom as a percentage of the 1x cell. */
+const zoomPercent = (zoom: number) => `${Math.round(zoom * 100)}%`;
+
+/**
+ * The timeline menu's thumbnail-width slider (desktop `FrameMenu`'s
+ * `strip-zoom` custom item): wider cells mean fewer frames fit the strip.
+ * Snapped to tenths because every step re-sizes every cell.
+ */
+function widthSlider(strip: Strip): HTMLElement {
+  const value = h("span", { class: "menu-slider-value" }, zoomPercent(strip.zoom));
+  const slider = h("input", {
+    type: "range",
+    class: "menu-slider",
+    min: String(STRIP_ZOOM_MIN),
+    max: String(STRIP_ZOOM_MAX),
+    step: "0.1",
+    value: String(strip.zoom),
+  });
+  slider.addEventListener("input", () => {
+    const zoom = Math.round(Number(slider.value) * 10) / 10;
+    value.textContent = zoomPercent(zoom);
+    strip.setZoom(zoom);
+  });
+  return h("div", { class: "menu-slider-row" }, h("span", {}, t("Frame width")), slider, value);
 }
 
 /** One cell for `frame`: picture over its number, the pencil badge for a frame edited outside. */
@@ -219,9 +261,20 @@ export function createStrip(app: App, picker: Picker): Strip {
     get pitch() {
       return cellPitch(thumb[0], zoom);
     },
+    get zoom() {
+      return zoom;
+    },
+    setZoom(value) {
+      zoom = Math.min(STRIP_ZOOM_MAX, Math.max(STRIP_ZOOM_MIN, value));
+      sizeCells();
+    },
     zoomBy(factor) {
       zoom = nextStripZoom(zoom, factor);
       sizeCells();
+    },
+    reveal(frame) {
+      const offset = revealOffset(scroller.scrollLeft, scroller.clientWidth, frame, strip.pitch);
+      if (offset !== null) scroller.scrollLeft = offset;
     },
     onLayout(listener) {
       listeners.push(listener);
@@ -308,7 +361,7 @@ export function createStrip(app: App, picker: Picker): Strip {
     event.preventDefault();
     const onSelection = insideSelection(framesInScope(app.state), i);
     picker.apply(onSelection ? seekKeepSelection(app.state, picker.anchor, i) : seek(app.state, i));
-    menu.open(event, frameMenu(onSelection));
+    menu.open(event, [...frameMenu(onSelection), [widthSlider(strip)]]);
   });
 
   // ---- Drag to reorder: the whole strip is one drop target tracking the nearest gap ----
@@ -376,5 +429,18 @@ export function createStrip(app: App, picker: Picker): Strip {
   };
 
   zoomOnCtrlWheel(element, strip);
+  // A mostly vertical wheel over the horizontal strip scrolls it: the
+  // scroller has no vertical axis of its own to hand the wheel to.
+  scroller.addEventListener(
+    "wheel",
+    (event) => {
+      if (event.ctrlKey || event.metaKey) return;
+      const dx = sidewaysWheel(event.deltaX, event.deltaY, event.deltaMode, scroller.clientWidth);
+      if (dx === null) return;
+      event.preventDefault();
+      scroller.scrollLeft += dx;
+    },
+    { passive: false },
+  );
   return strip;
 }
