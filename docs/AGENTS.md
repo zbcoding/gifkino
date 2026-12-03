@@ -311,6 +311,11 @@ Rust + GTK4 + libadwaita, as a Cargo workspace:
   `ARCHITECTURE.md` there is its layout and slice contract, `vp check` and
   `vp test` its checks. `web/` is the site it ships in.
 
+The browser editor is the desktop app's demo copy, and the two are meant to
+behave alike: a user-visible feature or behaviour added to one belongs in
+the other (`src/ui/` ↔ `web/editor/src`), using the same strings from the
+shared `po/` catalogs.
+
 `cargo` resolves the Rust side; the GTK stack comes from the system or the
 flatpak runtime.
 

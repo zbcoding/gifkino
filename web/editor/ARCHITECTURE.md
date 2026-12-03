@@ -5,6 +5,10 @@ core is `gifkino-core` compiled to wasm (`crates/gifkino-wasm/API.md` is its
 contract), running in a Web Worker. This file is the contract for feature
 slices.
 
+It is the desktop app's demo, so the two should behave alike: a
+user-visible feature or behaviour added to one belongs in the other, with
+the same wording from the shared `po/` catalogs.
+
 ```bash
 vp install
 vp run wasm      # crates/gifkino-wasm/build.sh → src/wasm/ (needed by check and dev)
