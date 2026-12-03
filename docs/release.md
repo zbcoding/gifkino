@@ -5,6 +5,8 @@ Before making a release, make sure that these are current:
 - Update changelog.md
 - Add translations
 - Add new features' keybindings and key shortcuts
+- Redeploy the browser editor after the tag (`icp deploy`; see "The web
+  editor ships with it")
 
 ## Version numbers
 
@@ -112,6 +114,23 @@ A `v*` tag runs `.github/workflows/release.yml`: AppImage on Ubuntu 24.04,
 Flatpak through flatpak-builder, an xvfb launch test of the image, then a
 GitHub release with both files attached and download notes naming which
 distro each one runs on.
+
+## The web editor ships with it
+
+A desktop release almost always means a new browser editor release: the two
+share `gifkino-core`, and the editor's About dialog reads its version from
+the workspace `Cargo.toml`. The `v*` tag does not deploy it, so after the
+release job is green:
+
+```bash
+cd web
+icp deploy -e ic          # builds dist/ (editor + wasm) and deploys the canister
+```
+
+`web/build.sh` runs on every `icp deploy`: it builds the editor and its wasm
+module and assembles the landing page and `/edit/` into `dist/`. Open the
+deployed `/edit/` and check About shows the new version before announcing
+the release.
 
 ## What has failed a release here
 
