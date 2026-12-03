@@ -37,7 +37,10 @@ cargo build --release --manifest-path "$repo/Cargo.toml"
 # The packaged Exec is already `gifkino %f`, which is what an AppImage wants;
 # only flatpak's exporter rewrites it, and it does that on its own side.
 cp "$repo/xdg/$app_id.desktop" "$appdir/usr/share/applications/"
-cp "$repo/xdg/$app_id.metainfo.xml" "$appdir/usr/share/metainfo/"
+# appimagetool only looks for the legacy `.appdata.xml` name, so the same
+# document is installed under that name here; the source keeps `.metainfo.xml`
+# for the desktop install and the flatpak.
+cp "$repo/xdg/$app_id.metainfo.xml" "$appdir/usr/share/metainfo/$app_id.appdata.xml"
 # i18n.rs reads .po files directly; AppRun points GIFKINO_PO_DIR here. The
 # rest of po/ is translator tooling and has no business in the image.
 install -Dm644 "$repo"/po/*.po -t "$appdir/usr/share/gifkino/po/"
