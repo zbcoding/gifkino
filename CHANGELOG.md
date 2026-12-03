@@ -1,6 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.1.7 — 2026-12-03
+
+### Timeline
+
+- The frame on screen shows beside the clock; click it, or press F, to
+  scroll the strip to it.
+- A plain wheel over the strip scrolls it sideways. The overlay band list
+  keeps its own wheel while it has rows to scroll.
+- The frame menu has a width slider for the thumbnails.
+- The snap toggle shows a check in the corner of its icon while snapping is
+  on.
+
+### Fixes
+
+- Deleting or cutting frames no longer stretches the frame before the
+  deleted range: the frames take their time with them. Decimation and smart
+  removal still preserve the total duration.
 
 ### Browser editor
 

@@ -53,6 +53,18 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.7" date="2026-12-03">
+      <description>
+        <p>Timeline navigation and thumbnail width, and a deletion fix.</p>
+        <ul>
+          <li>The frame on screen shows beside the clock; click it, or press F, to scroll the strip to it</li>
+          <li>A plain wheel over the strip scrolls it sideways; the overlay band list keeps its own wheel</li>
+          <li>The frame menu has a width slider for the thumbnails</li>
+          <li>The snap toggle shows a check while it is on</li>
+          <li>Deleting or cutting frames no longer stretches the frame before the deleted range</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.6" date="2026-10-31">
       <description>
         <p>One menu bar for every editing command, and new frame effects.</p>
