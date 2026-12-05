@@ -1,4 +1,4 @@
-use super::view::{fps_of, timecode};
+use super::view::{RANGE_LABEL_CHARS, fps_of, frame_runs, timecode};
 use super::*;
 use crate::pipeline::video::VideoInfo;
 use gifkino_core::handles::ROTATE_STEPS;
@@ -488,6 +488,80 @@ fn the_clock_reads_the_start_of_the_frame_on_screen() {
     assert_eq!(fps_of(&doc_with_delays(&[10, 10, 10, 10])), 10);
     assert_eq!(fps_of(&doc_with_delays(&[3, 3, 4])), 30, "rounded");
     assert_eq!(fps_of(&doc_with_delays(&[])), 0, "no duration, no rate");
+}
+
+/// The Range button lists the picked frames as 1-based runs and ends in `…`
+/// rather than growing past its width.
+#[test]
+fn the_range_button_lists_runs_within_its_width() {
+    let runs = |spans: &[(usize, usize)]| -> Vec<usize> {
+        spans.iter().flat_map(|&(a, b)| a - 1..b).collect()
+    };
+    let max = RANGE_LABEL_CHARS;
+    assert_eq!(frame_runs(&runs(&[(12, 63)]), max), "12–63");
+    assert_eq!(frame_runs(&[4], max), "5", "one frame is no run");
+    assert_eq!(
+        frame_runs(&runs(&[(124, 2421), (2450, 2642)]), max),
+        "124–2421,2450–2642"
+    );
+    assert_eq!(
+        frame_runs(&runs(&[(124, 2421), (2450, 2642), (2700, 2710)]), max),
+        "124–2421,2450–2642,…",
+        "a third run that doesn't fit becomes the ellipsis"
+    );
+    assert_eq!(
+        frame_runs(&runs(&[(1240, 2421), (2450, 2642), (2700, 2710)]), max),
+        "1240–2421,…",
+        "a run is never cut in half, and the ellipsis always has room"
+    );
+    let scattered: Vec<usize> = (0..400).step_by(2).collect();
+    let label = frame_runs(&scattered, max);
+    assert!(
+        label.starts_with("1,3,5,") && label.ends_with(",…"),
+        "{label}"
+    );
+    assert!(label.chars().count() <= max, "{label}");
+}
+
+/// Ctrl+Shift+click adds the run from the anchor to what is already picked,
+/// so a selection can hold several runs; plain Shift+click replaces it.
+#[test]
+fn ctrl_shift_click_adds_a_run_to_the_selection() {
+    let mut app = app_with(
+        doc_with_delays(&[10; 12]),
+        ScopeChoice::ThisFrame,
+        Vec::new(),
+        1,
+    );
+    app.extend_selection(3);
+    app.toggle_selection(6);
+    app.add_run(8);
+    assert_eq!(app.selection, [1, 2, 3, 6, 7, 8]);
+    assert_eq!(app.scope, ScopeChoice::Range);
+    app.add_run(2);
+    assert_eq!(
+        app.selection,
+        [1, 2, 3, 4, 5, 6, 7, 8],
+        "the anchor stays, and an overlapping run merges"
+    );
+    assert_eq!((app.anchor, app.playhead), (Some(6), 2));
+    app.extend_selection(9);
+    assert_eq!(app.selection, [6, 7, 8, 9], "Shift alone still replaces");
+}
+
+/// Ctrl+Shift+click before anything is picked: the run starts at the frame
+/// on screen, the same place a plain Shift+click would start it.
+#[test]
+fn ctrl_shift_click_with_nothing_picked_runs_from_the_frame_on_screen() {
+    let mut app = app_with(
+        doc_with_delays(&[10; 12]),
+        ScopeChoice::ThisFrame,
+        Vec::new(),
+        4,
+    );
+    app.add_run(7);
+    assert_eq!(app.selection, [4, 5, 6, 7]);
+    assert_eq!((app.anchor, app.scope), (Some(4), ScopeChoice::Range));
 }
 
 /// The frame readout scrolls the strip only as far as it must: a frame

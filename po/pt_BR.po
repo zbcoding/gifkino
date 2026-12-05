@@ -40,7 +40,7 @@ msgid "Export GIF"
 msgstr "Exportar GIF"
 
 #. AI-generated translation; human review requested.
-#: src/keymap.rs:130 src/ui/window/build.rs:230 src/ui/window/update.rs:237 web/editor/src/ui/layout.ts:121
+#: src/keymap.rs:130 src/ui/window/build.rs:230 src/ui/window/update.rs:238 web/editor/src/ui/layout.ts:121
 #, fuzzy
 msgid "Undo"
 msgstr "Desfazer"
@@ -139,7 +139,7 @@ msgstr "Copiar quadros"
 
 #. Translators: Inserts the cut or copied frames after the frame on screen.
 #. AI-generated translation; human review requested.
-#: src/keymap.rs:149 src/ui/window/strip.rs:332 web/editor/src/strip/strip.ts:128
+#: src/keymap.rs:149 src/ui/window/strip.rs:336 web/editor/src/strip/strip.ts:128
 #, fuzzy
 msgid "Paste frames"
 msgstr "Colar quadros"
@@ -289,123 +289,123 @@ msgid "Opacity"
 msgstr "Opacidade"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:158 src/ui/window/actions.rs:245
+#: src/ui/window/actions.rs:172 src/ui/window/actions.rs:259
 #, fuzzy
 msgid "Frames deleted"
 msgstr "Quadros excluídos"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:212
+#: src/ui/window/actions.rs:226
 #, fuzzy
 msgid "Frames moved"
 msgstr "Quadros movidos"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:246
+#: src/ui/window/actions.rs:260
 #, fuzzy
 msgid "Frames cut"
 msgstr "Quadros cortados"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:247
+#: src/ui/window/actions.rs:261
 #, fuzzy
 msgid "Frames duplicated"
 msgstr "Quadros duplicados"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:248
+#: src/ui/window/actions.rs:262
 #, fuzzy
 msgid "Frames reversed"
 msgstr "Quadros invertidos"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:290
+#: src/ui/window/actions.rs:304
 #, fuzzy
 msgid "Frames pasted"
 msgstr "Quadros colados"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:332
+#: src/ui/window/actions.rs:346
 #, fuzzy
 msgid "Overlay reordered"
 msgstr "Sobreposição reordenada"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:347
+#: src/ui/window/actions.rs:361
 #, fuzzy
 msgid "Overlay deleted"
 msgstr "Sobreposição excluída"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:396
+#: src/ui/window/actions.rs:410
 #, fuzzy
 msgid "Text edited"
 msgstr "Texto editado"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:426
+#: src/ui/window/actions.rs:440
 #, fuzzy
 msgid "Overlay restyled"
 msgstr "Estilo da sobreposição alterado"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:452 web/editor/src/overlays/actions.ts:102
+#: src/ui/window/actions.rs:466 web/editor/src/overlays/actions.ts:102
 #, fuzzy
 msgid "The overlay is on those frames already"
 msgstr "A sobreposição já está nesses quadros"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:456
+#: src/ui/window/actions.rs:470
 #, fuzzy
 msgid "Overlay copied"
 msgstr "Sobreposição copiada"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:635
+#: src/ui/window/actions.rs:649
 #, fuzzy
 msgid "Overlay moved"
 msgstr "Sobreposição movida"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:636
+#: src/ui/window/actions.rs:650
 #, fuzzy
 msgid "Overlay rotated"
 msgstr "Sobreposição girada"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:637
+#: src/ui/window/actions.rs:651
 #, fuzzy
 msgid "Overlay resized"
 msgstr "Sobreposição redimensionada"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:867
+#: src/ui/window/actions.rs:881
 #, fuzzy
 msgid "Frame added"
 msgstr "Quadro adicionado"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:869
+#: src/ui/window/actions.rs:883
 #, fuzzy
 msgid "Frames added"
 msgstr "Quadros adicionados"
 
 #. Translators: Shown when resized RGBA frames would exceed the configured memory limit.
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:940 src/ui/window/dialogs.rs:288 web/editor/src/frameops/dialogs.ts:244
+#: src/ui/window/actions.rs:954 src/ui/window/dialogs.rs:288 web/editor/src/frameops/dialogs.ts:244
 #, fuzzy
 msgid "That resize would use more memory than the configured limit."
 msgstr "Esse redimensionamento usaria mais memória do que o limite configurado."
 
 #. Translators: Toast after an edit. {change} is a past-tense edit name such as "Frames deleted".
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:954 web/editor/src/app.ts:346
+#: src/ui/window/actions.rs:968 web/editor/src/app.ts:346
 #, fuzzy
 msgid "{change} on {count} frames"
 msgstr "{change} em {count} quadros"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:1019 src/ui/window/actions.rs:1067
+#: src/ui/window/actions.rs:1033 src/ui/window/actions.rs:1081
 #, fuzzy
 msgid "The frame operation failed."
 msgstr "A operação no quadro falhou."
@@ -479,7 +479,7 @@ msgid "All frames"
 msgstr "Todos os quadros"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/build.rs:544 web/editor/src/ui/transport.ts:51
+#: src/ui/window/build.rs:544 web/editor/src/ui/transport.ts:51 web/editor/src/ui/transport.ts:67
 #, fuzzy
 msgid "Range"
 msgstr "Intervalo"
@@ -549,7 +549,7 @@ msgid "Stroke"
 msgstr "Traço"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/build.rs:996 src/ui/window/controls.rs:95 src/ui/window/strip.rs:292 src/ui/window/tests.rs:1573 src/ui/window/tests.rs:1586 web/editor/src/overlays/sidebar.ts:99 web/editor/src/overlays/sidebar.ts:225 web/editor/src/strip/bands.ts:112
+#: src/ui/window/build.rs:996 src/ui/window/controls.rs:95 src/ui/window/strip.rs:296 src/ui/window/tests.rs:1629 src/ui/window/tests.rs:1642 web/editor/src/overlays/sidebar.ts:99 web/editor/src/overlays/sidebar.ts:225 web/editor/src/strip/bands.ts:112
 #, fuzzy
 msgid "Delete overlay"
 msgstr "Excluir sobreposição"
@@ -1521,72 +1521,72 @@ msgid "That is more memory than an import may use. Choose a smaller size or a lo
 msgstr "Isso é mais memória do que uma importação pode usar. Escolha um tamanho menor ou uma taxa de quadros menor."
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/imports.rs:1092 web/editor/src/format.ts:20
+#: src/ui/window/imports.rs:1092 web/editor/src/format.ts:50
 #, fuzzy
 msgid "{n} GB"
 msgstr "{n} GB"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/imports.rs:1096 web/editor/src/format.ts:21
+#: src/ui/window/imports.rs:1096 web/editor/src/format.ts:51
 #, fuzzy
 msgid "{n} MB"
 msgstr "{n} MB"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/imports.rs:1099 web/editor/src/format.ts:22
+#: src/ui/window/imports.rs:1099 web/editor/src/format.ts:52
 #, fuzzy
 msgid "{n} KB"
 msgstr "{n} KB"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/mod.rs:658
+#: src/ui/window/mod.rs:660
 #, fuzzy
 msgid "Resized"
 msgstr "Redimensionado"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/mod.rs:659
+#: src/ui/window/mod.rs:661
 #, fuzzy
 msgid "Zoomed"
 msgstr "Ampliado"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/mod.rs:664 src/ui/window/mod.rs:665
+#: src/ui/window/mod.rs:666 src/ui/window/mod.rs:667
 #, fuzzy
 msgid "Cropped"
 msgstr "Recortado"
 
 #. Translators: History label after flipping frames.
 #. AI-generated translation; human review requested.
-#: src/ui/window/mod.rs:667
+#: src/ui/window/mod.rs:669
 #, fuzzy
 msgid "Frames mirrored"
 msgstr "Quadros espelhados"
 
 #. Translators: History label after fading frames in from a solid color.
 #. AI-generated translation; human review requested.
-#: src/ui/window/mod.rs:670
+#: src/ui/window/mod.rs:672
 #, fuzzy
 msgid "Faded in"
 msgstr "Entrada esmaecida"
 
 #. Translators: History label after fading frames out to a solid color.
 #. AI-generated translation; human review requested.
-#: src/ui/window/mod.rs:672
+#: src/ui/window/mod.rs:674
 #, fuzzy
 msgid "Faded out"
 msgstr "Saída esmaecida"
 
 #. Translators: History label after blending the animation's end into its start.
 #. AI-generated translation; human review requested.
-#: src/ui/window/mod.rs:675
+#: src/ui/window/mod.rs:677
 #, fuzzy
 msgid "Loop cross-faded"
 msgstr "Transição cruzada do loop aplicada"
 
 #. Translators: Past-tense edit name, used inside "{change} on {count} frames".
 #. AI-generated translation; human review requested.
-#: src/ui/window/mod.rs:1077 src/ui/window/update.rs:443
+#: src/ui/window/mod.rs:1079 src/ui/window/update.rs:444
 #, fuzzy
 msgid "Delay set"
 msgstr "Atraso definido"
@@ -1708,139 +1708,139 @@ msgid "Could not write: {error}"
 msgstr "Não foi possível gravar: {error}"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:299 src/ui/window/tests.rs:1569 web/editor/src/strip/bands.ts:111
+#: src/ui/window/strip.rs:303 src/ui/window/tests.rs:1625 web/editor/src/strip/bands.ts:111
 #, fuzzy
 msgid "Copy overlay to all frames"
 msgstr "Copiar sobreposição para todos os quadros"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:301 src/ui/window/tests.rs:1582 web/editor/src/strip/bands.ts:110
+#: src/ui/window/strip.rs:305 src/ui/window/tests.rs:1638 web/editor/src/strip/bands.ts:110
 #, fuzzy
 msgid "Copy overlay to selected frames"
 msgstr "Copiar sobreposição para os quadros selecionados"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:337 web/editor/src/strip/strip.ts:133
+#: src/ui/window/strip.rs:341 web/editor/src/strip/strip.ts:133
 #, fuzzy
 msgid "Set delay…"
 msgstr "Definir atraso…"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:339 web/editor/src/strip/strip.ts:122
+#: src/ui/window/strip.rs:343 web/editor/src/strip/strip.ts:122
 #, fuzzy
 msgid "Move earlier"
 msgstr "Mover para antes"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:340 web/editor/src/strip/strip.ts:123
+#: src/ui/window/strip.rs:344 web/editor/src/strip/strip.ts:123
 #, fuzzy
 msgid "Move later"
 msgstr "Mover para depois"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:342 web/editor/src/strip/strip.ts:125
+#: src/ui/window/strip.rs:346 web/editor/src/strip/strip.ts:125
 #, fuzzy
 msgid "Move to position…"
 msgstr "Mover para a posição…"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:345 web/editor/src/strip/strip.ts:136
+#: src/ui/window/strip.rs:349 web/editor/src/strip/strip.ts:136
 #, fuzzy
 msgid "Insert frames from file…"
 msgstr "Inserir quadros de arquivo…"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:359 web/editor/src/strip/strip.ts:115
+#: src/ui/window/strip.rs:363 web/editor/src/strip/strip.ts:115
 #, fuzzy
 msgid "Delete this frame"
 msgstr "Excluir este quadro"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:360 web/editor/src/strip/strip.ts:116
+#: src/ui/window/strip.rs:364 web/editor/src/strip/strip.ts:116
 #, fuzzy
 msgid "Duplicate this frame"
 msgstr "Duplicar este quadro"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:361 web/editor/src/strip/strip.ts:117
+#: src/ui/window/strip.rs:365 web/editor/src/strip/strip.ts:117
 #, fuzzy
 msgid "Cut this frame"
 msgstr "Cortar este quadro"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:362 web/editor/src/strip/strip.ts:118
+#: src/ui/window/strip.rs:366 web/editor/src/strip/strip.ts:118
 #, fuzzy
 msgid "Copy this frame"
 msgstr "Copiar este quadro"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:369 web/editor/src/strip/strip.ts:109
+#: src/ui/window/strip.rs:373 web/editor/src/strip/strip.ts:109
 #, fuzzy
 msgid "Delete selected frames"
 msgstr "Excluir quadros selecionados"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:370 web/editor/src/strip/strip.ts:110
+#: src/ui/window/strip.rs:374 web/editor/src/strip/strip.ts:110
 #, fuzzy
 msgid "Duplicate selected frames"
 msgstr "Duplicar quadros selecionados"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:371 web/editor/src/strip/strip.ts:111
+#: src/ui/window/strip.rs:375 web/editor/src/strip/strip.ts:111
 #, fuzzy
 msgid "Cut selected frames"
 msgstr "Cortar quadros selecionados"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:372 web/editor/src/strip/strip.ts:112
+#: src/ui/window/strip.rs:376 web/editor/src/strip/strip.ts:112
 #, fuzzy
 msgid "Copy selected frames"
 msgstr "Copiar quadros selecionados"
 
 #. Translators: Timeline menu row; the slider beside it makes each
-#: src/ui/window/strip.rs:454 web/editor/src/strip/strip.ts:163
+#: src/ui/window/strip.rs:457 web/editor/src/strip/strip.ts:163
 msgid "Frame width"
 msgstr "Largura do quadro"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:641 web/editor/src/strip/strip.ts:176
+#: src/ui/window/strip.rs:644 web/editor/src/strip/strip.ts:176
 #, fuzzy
 msgid "Edited outside; overlays skip this frame"
 msgstr "Editado externamente; as sobreposições ignoram este quadro"
 
 #. Translators: "cs" is centiseconds, the unit GIF stores frame delays in.
 #. AI-generated translation; human review requested.
-#: src/ui/window/strip.rs:651 web/editor/src/strip/strip.ts:310
+#: src/ui/window/strip.rs:654 web/editor/src/strip/strip.ts:310
 #, fuzzy
 msgid "Frame {number} · {delay} cs"
 msgstr "Quadro {number} · {delay} cs"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/update.rs:193 web/editor/src/app.ts:261
+#: src/ui/window/update.rs:194 web/editor/src/app.ts:261
 #, fuzzy
 msgid "Exported to {path} · {size} KB"
 msgstr "Exportado para {path} · {size} KB"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/update.rs:375
+#: src/ui/window/update.rs:376
 #, fuzzy
 msgid "{count} frame copied"
 msgstr "{count} quadro copiado"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/update.rs:375
+#: src/ui/window/update.rs:376
 #, fuzzy
 msgid "{count} frames copied"
 msgstr "{count} quadros copiados"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/update.rs:395
+#: src/ui/window/update.rs:396
 #, fuzzy
 msgid "Frame moved"
 msgstr "Quadro movido"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/update.rs:535 src/ui/window/update.rs:550
+#: src/ui/window/update.rs:536 src/ui/window/update.rs:551
 #, fuzzy
 msgid "Frames removed"
 msgstr "Quadros removidos"
@@ -1935,8 +1935,8 @@ msgstr "Todos os quadros do documento"
 #. AI-generated translation; human review requested.
 #: src/ui/window/view.rs:178 web/editor/src/ui/transport.ts:59
 #, fuzzy
-msgid "Shift+click the strip for a run of frames, Ctrl+click to add to it"
-msgstr "Shift+clique na faixa para um intervalo de quadros, Ctrl+clique para adicionar a ele"
+msgid "Shift+click the strip for a run of frames, Ctrl+click to add a frame, Ctrl+Shift+click to add a run"
+msgstr "Shift+clique na faixa para um intervalo de quadros, Ctrl+clique para adicionar um quadro, Ctrl+Shift+clique para adicionar um intervalo"
 
 #. AI-generated translation; human review requested.
 #: src/ui/window/view.rs:244 web/editor/src/ui/transport.ts:29
@@ -1948,94 +1948,87 @@ msgstr "{elapsed} / {total} · {fps} fps"
 msgid "{frame} / {total}"
 msgstr "{frame} / {total}"
 
-#. Translators: Scope button. Frame numbers are 1-based and inclusive.
+#. Translators: Tooltip on the Range scope button, whose label lists the picked frames.
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:271
-#, fuzzy
-msgid "Range {first}–{last}"
-msgstr "Intervalo {first}–{last}"
-
-#. Translators: Scope button when the picked frames do not form a run.
-#. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:280
+#: src/ui/window/view.rs:273 web/editor/src/ui/transport.ts:72
 #, fuzzy
 msgid "{count} frame"
 msgstr "{count} quadro"
 
-#. Translators: Scope button when the picked frames do not form a run.
+#. Translators: Tooltip on the Range scope button, whose label lists the picked frames.
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:280
+#: src/ui/window/view.rs:273 web/editor/src/ui/transport.ts:72
 #, fuzzy
 msgid "{count} frames"
 msgstr "{count} quadros"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:464 web/editor/src/strip/bands.ts:78
+#: src/ui/window/view.rs:456 web/editor/src/strip/bands.ts:78
 #, fuzzy
 msgid "▾ {count} overlay rows"
 msgstr "▾ {count} linhas de sobreposição"
 
 #. Translators: Expander under the filmstrip when overlay rows are collapsed.
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:470 web/editor/src/strip/bands.ts:80
+#: src/ui/window/view.rs:462 web/editor/src/strip/bands.ts:80
 #, fuzzy
 msgid "▸ {count} more overlay row"
 msgstr "▸ mais {count} linha de sobreposição"
 
 #. Translators: Expander under the filmstrip when overlay rows are collapsed.
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:470 web/editor/src/strip/bands.ts:80
+#: src/ui/window/view.rs:462 web/editor/src/strip/bands.ts:80
 #, fuzzy
 msgid "▸ {count} more overlay rows"
 msgstr "▸ mais {count} linhas de sobreposição"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:569 web/editor/src/overlays/crop.ts:128
+#: src/ui/window/view.rs:561 web/editor/src/overlays/crop.ts:128
 #, fuzzy
 msgid "{width} × {height} at {x}, {y}"
 msgstr "{width} × {height} em {x}, {y}"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:577 web/editor/src/overlays/crop.ts:134
+#: src/ui/window/view.rs:569 web/editor/src/overlays/crop.ts:134
 #, fuzzy
 msgid "Drag a box on the canvas."
 msgstr "Arraste uma caixa na tela."
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:620 web/editor/src/ui/sidebar.ts:36
+#: src/ui/window/view.rs:612 web/editor/src/ui/sidebar.ts:36
 #, fuzzy
 msgid "≈ {size} as a GIF"
 msgstr "≈ {size} como GIF"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:626 web/editor/src/ui/sidebar.ts:37
+#: src/ui/window/view.rs:618 web/editor/src/ui/sidebar.ts:37
 #, fuzzy
 msgid "≈ {size} as a GIF (updating…)"
 msgstr "≈ {size} como GIF (atualizando…)"
 
 #. Translators: Shown while the exported GIF size is still being measured.
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:631 web/editor/src/ui/sidebar.ts:32
+#: src/ui/window/view.rs:623 web/editor/src/ui/sidebar.ts:32
 #, fuzzy
 msgid "sizing…"
 msgstr "medindo…"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:638 web/editor/src/ui/sidebar.ts:15
+#: src/ui/window/view.rs:630 web/editor/src/ui/sidebar.ts:15
 #, fuzzy
 msgid "{width} × {height} · {frames} frames · {overlays} overlays"
 msgstr "{width} × {height} · {frames} quadros · {overlays} sobreposições"
 
 #. Translators: Shown under the delay field while multiple frames are selected; changing it applies to all of them at once.
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:663 web/editor/src/overlays/sidebar.ts:248
+#: src/ui/window/view.rs:655 web/editor/src/overlays/sidebar.ts:248
 #, fuzzy
 msgid "Applies to {count} selected frame"
 msgstr "Aplica-se a {count} quadro selecionado"
 
 #. Translators: Shown under the delay field while multiple frames are selected; changing it applies to all of them at once.
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:663 web/editor/src/overlays/sidebar.ts:248
+#: src/ui/window/view.rs:655 web/editor/src/overlays/sidebar.ts:248
 #, fuzzy
 msgid "Applies to {count} selected frames"
 msgstr "Aplica-se a {count} quadros selecionados"

@@ -678,7 +678,9 @@ fn connect_thumb_click(
             (sender.clone(), scope_mirror.clone(), pending_seek.clone());
         click.connect_pressed(move |gesture, _, _, _| {
             let state = gesture.current_event_state();
-            if state.contains(gdk::ModifierType::SHIFT_MASK) {
+            if state.contains(gdk::ModifierType::SHIFT_MASK | gdk::ModifierType::CONTROL_MASK) {
+                sender.input(Msg::AddRun(i));
+            } else if state.contains(gdk::ModifierType::SHIFT_MASK) {
                 sender.input(Msg::ExtendSelection(i));
             } else if state.contains(gdk::ModifierType::CONTROL_MASK) {
                 sender.input(Msg::ToggleSelection(i));

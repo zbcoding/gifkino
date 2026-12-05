@@ -1,8 +1,8 @@
 // The transport row: play/pause and the clock, then the `transport` slot.
 
 import type { App } from "../app";
-import { fps, timecode } from "../format";
-import { fill, t } from "../i18n";
+import { RANGE_LABEL_CHARS, fps, frameRuns, timecode } from "../format";
+import { fill, t, tn } from "../i18n";
 import { elapsedCs } from "../state";
 import type { Scope } from "../state";
 import { commandButton, h, icon, tip } from "./dom";
@@ -56,13 +56,22 @@ export function createScopeButtons(app: App): HTMLElement {
   // The scope buttons are where multi-frame selection is discoverable at all.
   buttons[1].title = [
     t("Every frame in the document"),
-    t("Shift+click the strip for a run of frames, Ctrl+click to add to it"),
+    t("Shift+click the strip for a run of frames, Ctrl+click to add a frame, Ctrl+Shift+click to add a run"),
   ].join("\n");
   const sync = () => {
     const { scope, selection } = app.state;
     choices.forEach(([choice], i) => buttons[i].classList.toggle("active", choice === scope));
     // Range only exists while there is a selection to bind it to.
     buttons[2].hidden = selection.length === 0 && scope !== "range";
+    buttons[2].textContent =
+      selection.length === 0 ? t("Range") : frameRuns(selection, RANGE_LABEL_CHARS);
+    // The label may end in `…`, so the count is what says how much the scope reaches.
+    buttons[2].title =
+      selection.length === 0
+        ? ""
+        : fill(tn("{count} frame", "{count} frames", selection.length), {
+            count: selection.length,
+          });
   };
   sync();
   app.store.subscribe(sync);

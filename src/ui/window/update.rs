@@ -80,6 +80,7 @@ impl Component for App {
             Msg::Seek(i) => self.seek(i),
             Msg::RevealPlayhead => self.reveal.set(true),
             Msg::ExtendSelection(i) => self.extend_selection(i),
+            Msg::AddRun(i) => self.add_run(i),
             Msg::ToggleSelection(i) => self.toggle_selection(i),
             Msg::SetScope(choice) => self.set_scope(choice),
             Msg::AddOverlay(tool) => self.add_overlay(tool, &sender),

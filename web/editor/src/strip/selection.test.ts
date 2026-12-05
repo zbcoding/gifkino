@@ -4,6 +4,7 @@ import type { AppState } from "../state";
 import { docWith } from "../test-support";
 import type { Overlay } from "../wasm/gifkino_wasm.js";
 import {
+  addRun,
   afterMove,
   anchorFor,
   extendSelection,
@@ -56,6 +57,22 @@ describe("clicks in the strip", () => {
       3,
     );
     expect(state).toMatchObject({ selection: [], scope: "frame" });
+  });
+
+  test("Ctrl+Shift+click adds the run from the anchor, so several runs can be picked", () => {
+    const first = extendSelection(tenFrames({ playhead: 1 }), 1, 3);
+    const toggled = toggleSelection(first.state, 6);
+    const added = addRun(toggled.state, toggled.anchor, 8);
+    expect(added.state).toMatchObject({ selection: [1, 2, 3, 6, 7, 8], scope: "range" });
+    const merged = addRun(added.state, added.anchor, 2);
+    expect(merged.state.selection).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect([merged.anchor, merged.state.playhead]).toEqual([6, 2]);
+  });
+
+  test("Ctrl+Shift+click with nothing picked runs from the frame on screen", () => {
+    const { state, anchor } = addRun(tenFrames({ playhead: 4 }), null, 7);
+    expect(state).toMatchObject({ selection: [4, 5, 6, 7], scope: "range" });
+    expect(anchor).toBe(4);
   });
 
   test("a press is aimed at the selection only when the frame is one of several in scope", () => {

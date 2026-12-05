@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.8 — 2026-12-05
+
+### Timeline
+
+- The Range scope button lists the selected frames, e.g. `12–63` or
+  `124–2421,2450–2642`. A long list ends in `…`, and the tooltip gives the
+  frame count.
+- Ctrl+Shift+click in the strip adds the run from the last clicked frame to
+  the selection, so several runs can be selected at once.
+
 ## 0.1.7 — 2026-12-03
 
 ### Timeline

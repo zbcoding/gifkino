@@ -175,7 +175,7 @@ impl App {
         widgets.scope_buttons[1].set_tooltip_text(Some(&format!(
             "{}\n{}",
             keys.tip(t("Every frame in the document"), Action::SelectAll),
-            t("Shift+click the strip for a run of frames, Ctrl+click to add to it"),
+            t("Shift+click the strip for a run of frames, Ctrl+click to add a frame, Ctrl+Shift+click to add a run"),
         )));
     }
 
@@ -262,25 +262,17 @@ impl App {
     fn sync_scope_buttons(&self, widgets: &Widgets) {
         // Range only exists while there is a selection to bind it to.
         let picked = &self.selection;
-        widgets.scope_buttons[2].set_visible(!picked.is_empty());
-        if let (Some(first), Some(last)) = (picked.first(), picked.last()) {
-            let contiguous = last - first + 1 == picked.len();
-            widgets.scope_buttons[2].set_label(&if contiguous {
-                fill(
-                    // Translators: Scope button. Frame numbers are 1-based and inclusive.
-                    t("Range {first}–{last}"),
-                    &[
-                        ("first", &(first + 1).to_string()),
-                        ("last", &(last + 1).to_string()),
-                    ],
-                )
-            } else {
-                fill(
-                    // Translators: Scope button when the picked frames do not form a run.
-                    tn("{count} frame", "{count} frames", picked.len()),
-                    &[("count", &picked.len().to_string())],
-                )
-            });
+        let range = &widgets.scope_buttons[2];
+        range.set_visible(!picked.is_empty());
+        if !picked.is_empty() {
+            range.set_label(&frame_runs(picked, RANGE_LABEL_CHARS));
+            // The label may end in `…`, so the count is what says how much
+            // the scope reaches.
+            range.set_tooltip_text(Some(&fill(
+                // Translators: Tooltip on the Range scope button, whose label lists the picked frames.
+                tn("{count} frame", "{count} frames", picked.len()),
+                &[("count", &picked.len().to_string())],
+            )));
         }
         let active = match self.scope {
             ScopeChoice::ThisFrame => 0,
@@ -706,6 +698,50 @@ fn sync_shape_editor(widgets: &Widgets, sh: &ShapeOverlay) {
         &widgets.stroke_width,
         sh.stroke.map_or(0.0, |(_, w)| w as f64),
     );
+}
+
+/// The longest frame list the Range button shows: two runs of four-digit
+/// frames, `124–2421,2450–2642`, fit with room for the `,…` of a third.
+pub(super) const RANGE_LABEL_CHARS: usize = 20;
+
+/// `picked` (sorted, 0-based) as 1-based inclusive runs, `12–63,70,81–90`,
+/// in at most `max` characters: the runs that don't fit become one trailing
+/// `…`. The first run always shows.
+pub(super) fn frame_runs(picked: &[usize], max: usize) -> String {
+    let mut out = String::new();
+    // Characters, not bytes: the en dash is three bytes.
+    let mut chars = 0;
+    let mut rest = picked;
+    while let Some(&first) = rest.first() {
+        let len = rest
+            .iter()
+            .enumerate()
+            .take_while(|&(k, &f)| f == first + k)
+            .count();
+        let last = rest[len - 1];
+        rest = &rest[len..];
+        let run = if len == 1 {
+            (first + 1).to_string()
+        } else {
+            format!("{}–{}", first + 1, last + 1)
+        };
+        let run_chars = run.chars().count();
+        // A run with more after it must leave room for the `,…` that
+        // stands in for them, so adding it can never push the label past
+        // `max`.
+        let tail = if rest.is_empty() { 0 } else { 2 };
+        if !out.is_empty() {
+            if chars + 1 + run_chars + tail > max {
+                out.push_str(",…");
+                break;
+            }
+            out.push(',');
+            chars += 1;
+        }
+        out.push_str(&run);
+        chars += run_chars;
+    }
+    out
 }
 
 pub(super) fn timecode(cs: u32) -> String {

@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { byteSize, fps, timecode } from "./format";
+import { RANGE_LABEL_CHARS, byteSize, fps, frameRuns, timecode } from "./format";
 import { estimateText } from "./ui/sidebar";
 import { initialState } from "./state";
 import { docWith } from "./test-support";
@@ -19,6 +19,22 @@ test("sizes switch unit at a binary megabyte", () => {
   expect(byteSize(1023 * 1024)).toBe("1023 KB");
   expect(byteSize(2 ** 20)).toBe("1 MB");
   expect(byteSize(3 * 2 ** 30)).toBe("3.0 GB");
+});
+
+test("the Range button lists 1-based runs and ends in an ellipsis instead of growing", () => {
+  const runs = (...spans: [number, number][]) =>
+    spans.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => a - 1 + k));
+  const max = RANGE_LABEL_CHARS;
+  expect(frameRuns(runs([12, 63]), max)).toBe("12–63");
+  expect(frameRuns([4], max)).toBe("5");
+  expect(frameRuns(runs([124, 2421], [2450, 2642]), max)).toBe("124–2421,2450–2642");
+  expect(frameRuns(runs([124, 2421], [2450, 2642], [2700, 2710]), max)).toBe(
+    "124–2421,2450–2642,…",
+  );
+  expect(frameRuns(runs([1240, 2421], [2450, 2642], [2700, 2710]), max)).toBe("1240–2421,…");
+  const label = frameRuns(Array.from({ length: 200 }, (_, k) => k * 2), max);
+  expect(label.startsWith("1,3,5,") && label.endsWith(",…")).toBe(true);
+  expect(label.length).toBeLessThanOrEqual(max);
 });
 
 test("an estimate from an older revision stays up, marked as updating", () => {

@@ -53,6 +53,15 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.8" date="2026-12-05">
+      <description>
+        <p>Selections of several frame runs.</p>
+        <ul>
+          <li>Ctrl+Shift+click in the strip adds a run of frames to the selection, so several runs can be selected at once</li>
+          <li>The Range scope button lists the selected frames, such as 12–63 or 124–2421,2450–2642</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.7" date="2026-12-03">
       <description>
         <p>Timeline navigation and thumbnail width, and a deletion fix.</p>

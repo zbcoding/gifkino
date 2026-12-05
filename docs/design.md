@@ -315,7 +315,8 @@ shows the per-frame delay, drag reorders, right-click opens the frame menu, and
 playback autoscrolls.
 
 The selection is a `Vec<usize>`, not a range. Ctrl+click toggles one frame,
-Shift+click takes the run from the anchor. Delete and duplicate act on the set;
+Shift+click takes the run from the anchor, and Ctrl+Shift+click adds that run
+to the set, so it can hold several runs. Delete and duplicate act on the set;
 reverse acts on what the set spans, because reversing a gappy set means
 nothing. An overlay still carries one contiguous range, so adding one under a
 gappy selection widens to `Scope::span`.

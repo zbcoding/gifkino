@@ -205,6 +205,8 @@ pub enum Msg {
     /// (navigation *is* picking one frame) would do.
     SeekKeepSelection(usize),
     ExtendSelection(usize),
+    /// Ctrl+Shift+click: add the run from the anchor to this frame.
+    AddRun(usize),
     SetScope(ScopeChoice),
     AddOverlay(Tool),
     SelectOverlay(Option<OverlayId>),

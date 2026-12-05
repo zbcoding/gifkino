@@ -23,6 +23,7 @@ import {
 import { createContextMenu } from "./menu";
 import type { MenuItem } from "./menu";
 import {
+  addRun,
   afterMove,
   anchorFor,
   extendSelection,
@@ -342,8 +343,10 @@ export function createStrip(app: App, picker: Picker): Strip {
     const i = cellIndex(event);
     if (event.button !== 0 || i === -1) return;
     pendingSeek = null;
-    if (event.shiftKey) picker.apply(extendSelection(app.state, picker.anchor, i));
-    else if (event.ctrlKey || event.metaKey) picker.apply(toggleSelection(app.state, i));
+    const ctrl = event.ctrlKey || event.metaKey;
+    if (event.shiftKey && ctrl) picker.apply(addRun(app.state, picker.anchor, i));
+    else if (event.shiftKey) picker.apply(extendSelection(app.state, picker.anchor, i));
+    else if (ctrl) picker.apply(toggleSelection(app.state, i));
     else if (insideSelection(framesInScope(app.state), i)) pendingSeek = i;
     else picker.apply(seek(app.state, i));
   });

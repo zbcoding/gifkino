@@ -1,5 +1,5 @@
 // What a click in the strip or on a band does to the window state: desktop
-// `seek`, `extend_selection`, `toggle_selection`, `select_band`,
+// `seek`, `extend_selection`, `add_run`, `toggle_selection`, `select_band`,
 // `pick_overlay`, `select_all_frames` and `move_picked`'s follow-up. Pure, so
 // the rules are tested without a DOM.
 
@@ -52,13 +52,27 @@ export function seekKeepSelection(state: AppState, anchor: number | null, i: num
   return { state: { ...state, playhead: clampFrame(state, i) }, anchor };
 }
 
+function runBetween(from: number, to: number): number[] {
+  return Array.from({ length: Math.abs(to - from) + 1 }, (_, k) => Math.min(from, to) + k);
+}
+
 /** Shift+click: the run between the anchor and `i`, in either direction; the anchor stays. */
 export function extendSelection(state: AppState, anchor: number | null, i: number): Picked {
   const to = clampFrame(state, i);
   const from = clampFrame(state, anchor ?? state.playhead);
-  const selection = Array.from(
-    { length: Math.abs(to - from) + 1 },
-    (_, k) => Math.min(from, to) + k,
+  const selection = runBetween(from, to);
+  return { state: { ...state, selection, playhead: to, scope: "range" }, anchor: from };
+}
+
+/**
+ * Ctrl+Shift+click: the run between the anchor and `i` joins what is already
+ * picked, so the selection can hold several runs. The anchor stays, like Shift's.
+ */
+export function addRun(state: AppState, anchor: number | null, i: number): Picked {
+  const to = clampFrame(state, i);
+  const from = clampFrame(state, anchor ?? state.playhead);
+  const selection = [...new Set([...state.selection, ...runBetween(from, to)])].sort(
+    (a, b) => a - b,
   );
   return { state: { ...state, selection, playhead: to, scope: "range" }, anchor: from };
 }

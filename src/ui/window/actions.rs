@@ -126,6 +126,20 @@ impl App {
         self.scope = ScopeChoice::Range;
     }
 
+    /// Ctrl+Shift+click: the run between the anchor and `i` joins what is
+    /// already picked, so the selection can hold several runs. The anchor
+    /// stays, like Shift's.
+    pub(super) fn add_run(&mut self, i: usize) {
+        let i = self.clamp_frame(i);
+        let anchor = self.clamp_frame(self.anchor.unwrap_or(self.playhead));
+        self.selection.extend(run_between(anchor, i));
+        self.selection.sort_unstable();
+        self.selection.dedup();
+        self.anchor = Some(anchor);
+        self.playhead = i;
+        self.scope = ScopeChoice::Range;
+    }
+
     /// Ctrl+click: add or remove frame `i` anywhere, which is the whole
     /// difference from Shift — the result need not be a run.
     pub(super) fn toggle_selection(&mut self, i: usize) {
