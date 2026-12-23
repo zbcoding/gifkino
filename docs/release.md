@@ -5,8 +5,8 @@ Before making a release, make sure that these are current:
 - Update changelog.md
 - Add translations
 - Add new features' keybindings and key shortcuts
-- Redeploy the browser editor after the tag (`icp deploy`; see "The web
-  editor ships with it")
+- Redeploy the browser editor (`icp deploy`; see "The web editor ships with
+  it")
 
 ## Version numbers
 
@@ -98,6 +98,9 @@ What the asset promises, and what breaks if a change here stops being true:
    registry directory. Changing ours (a new MIME type, a renamed icon) means
    opening a PR there too.
 
+FlatPark checks for new releases daily, so one that changes none of the above
+needs nothing from us there.
+
 The `xdg/` files and this asset are the only two places a packaging change has
 to be mirrored outside this repository. Nothing about the AppImage feeds
 FlatPark any more.
@@ -119,8 +122,9 @@ distro each one runs on.
 
 A desktop release almost always means a new browser editor release: the two
 share `gifkino-core`, and the editor's About dialog reads its version from
-the workspace `Cargo.toml`. The `v*` tag does not deploy it, so after the
-release job is green:
+the workspace `Cargo.toml`. Neither a push to `main` nor the `v*` tag deploys
+it. Once the dry run is green on the release commit, without waiting for the
+release job:
 
 ```bash
 cd web

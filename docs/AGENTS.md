@@ -18,6 +18,8 @@ never do task edits in the primary checkout — it stays on `main` so
 features at once, each isolated in its own checkout on its own branch:
 - `git worktree add <path> -b <branch> main` before touching any file. Do all edits, builds,
   and commits inside that worktree.
+- The browser editor's wasm module is git-ignored, so a new worktree lacks it: run
+  `crates/gifkino-wasm/build.sh` before `vp check`, `vp test` or `vp build`.
 - Commit only the files your task changed. Never sweep unrelated changes in — stage explicit
   paths (`git add <path>`), not `git add -A`.
 - Every change must land on `main` before the task is complete. Prefer small, focused commits.
@@ -335,8 +337,9 @@ testable without a display. `ui::text` needs a font stack, not a display.
 External binaries are looked up at startup by `pipeline::caps`, never at the
 moment of use:
 
-- **ffmpeg / ffprobe** — required to import anything that is not a GIF.
-  Without them the Open action is disabled with the reason attached.
+- **ffmpeg / ffprobe** — required to import video. GIF, WebP and still images
+  decode without them. When they are missing, the welcome page's Open button is
+  disabled with the reason attached.
 - **gifsicle** — optional. Its absence skips the `-O3` pass; the export is a
   larger but valid GIF.
 

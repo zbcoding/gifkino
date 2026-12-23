@@ -10,6 +10,10 @@ icp network stop
 icp deploy -e ic       # mainnet, needs a funded identity
 ```
 
+Pushing to `main` does not update the live site: every change to it needs `icp deploy -e ic`, with or without a release.
+
+Test anything that starts a worker or loads wasm or another origin's files on the production build served with the CSP in `public/_headers`. `vp dev` does not send it, so what the CSP blocks still works there.
+
 Commit `.icp/data/` (mainnet canister IDs); `.icp/cache/` is ignored.
 
 <!-- ic-skills:managed:start -->

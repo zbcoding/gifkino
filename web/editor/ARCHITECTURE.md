@@ -180,18 +180,21 @@ goes to the core like a GIF. Mediabunny's own
 worker, which merges a transparent video's alpha, ships as a build asset because
 the CSP refuses the blob: URL it would otherwise start from.
 
-The first import that needs ffmpeg asks before downloading its core
-(30 MB, about 7–10 MB compressed) from jsDelivr, or unpkg if that fails, rather
-than from the canister, which would pay to store it. `vite.config.ts` pins the URL to the installed
-`@ffmpeg/core`'s version and bakes in its wasm's SHA-256; a download that hashes
-differently is discarded, and the glue's own reference to the wasm is stripped
-so the build does not ship it. The core downloads under the busy bar
-and compiles once per page; `ffmpeg.worker.ts` instantiates it and runs
-ffprobe and ffmpeg there, the file mounted read-only (WORKERFS) and the RGBA
-frames streamed out of a device file as they are written. `plan.ts` is the
-desktop's plan arithmetic and trim parsing (`plan_for`, `read_trim`, …), so the
-dialog's preview is the decode either reader runs. Cancel terminates the
-worker; the next job starts a fresh one, ffmpeg's from the compiled module.
+The first import that needs ffmpeg asks before downloading its core (30 MB,
+about 7–10 MB compressed) from jsDelivr, or unpkg if that fails, rather than
+from the canister, which would pay to store it. `vite.config.ts` pins the URL to
+the installed `@ffmpeg/core`'s version and bakes in its wasm's SHA-256; a
+download that hashes differently is discarded, and the glue's own reference to
+the wasm is stripped so the build does not ship it. Updating `@ffmpeg/core`
+means updating `FFMPEG_CORE_TAG` in `about/index.ts` too: ffmpeg.wasm's tags are
+numbered apart from the core, so check the version in the tag's
+`packages/core/package.json`. The core downloads under the busy bar and compiles
+once per page; `ffmpeg.worker.ts` instantiates it and runs ffprobe and ffmpeg
+there, the file mounted read-only (WORKERFS) and the RGBA frames streamed out of
+a device file as they are written. `plan.ts` is the desktop's plan arithmetic
+and trim parsing (`plan_for`, `read_trim`, …), so the dialog's preview is the
+decode either reader runs. Cancel terminates the worker; the next job starts a
+fresh one, ffmpeg's from the compiled module.
 
 ## Keys, settings, translations (`keys/`, `settings/`, `i18n.ts`)
 

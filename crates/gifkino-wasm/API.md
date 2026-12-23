@@ -73,7 +73,7 @@ interface ExportSettings { width?: number | null; speed?: number; colors?: numbe
 | `Frames.fromGif(bytes, progress \| null)` | Every frame, full canvas, disposal applied, per-frame delays kept. `progress(decoded)` returning `false` stops the decode there and keeps what decoded. Throws on a broken or frameless GIF. |
 | `Frames.fromWebp(bytes, progress \| null)` | The same for a WebP; a still is one frame, delay 10 cs. |
 | `Frames.fromImage(bytes)` | One still (PNG, JPEG, BMP, TIFF, TGA, ICO, QOI, PNM), delay 10 cs. Throws if undecodable. |
-| `new Frames()` + `push(width, height, rgba, delayCs)` | Raw RGBA frames, e.g. video frames ffmpeg decoded. `rgba` is `width*height*4` bytes or it throws. Use `delaysForFps(fps, count)` for the delays. |
+| `new Frames()` + `push(width, height, rgba, delayCs)` | Raw RGBA frames, e.g. decoded video frames. `rgba` is `width*height*4` bytes or it throws. Use `delaysForFps(fps, count)` for the delays. |
 | `length`, `width`, `height` | Count; the first frame's size (0 when empty). |
 
 ## Editor
@@ -215,6 +215,6 @@ Without a rasterizer, text draws nothing.
 
 ## Not here
 
-Video decoding (ffmpeg on the desktop; the editor's `video/` slice runs ffmpeg.wasm and uses `Frames.push`), the
+Video decoding (ffmpeg on the desktop; the editor's `video/` slice uses the browser's decoder, or ffmpeg.wasm where that fails, and `Frames.push`), the
 gifsicle optimization pass, file dialogs, playback timing (advance the playhead
 by each frame's `delayCs * 10` ms), keybindings, and translations of the labels.
