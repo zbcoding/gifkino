@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Browser editor
+
+- Videos the browser can decode, such as most MP4 and WebM files, import
+  without downloading ffmpeg. Others still ask for the download first.
+- Videos the browser decodes keep their recorded rotation, so portrait clips
+  import upright, and transparent WebM keeps its transparency.
+- Still WebP and AVIF images open without ffmpeg.
+
 ## 0.1.8 — 2026-12-05
 
 ### Timeline

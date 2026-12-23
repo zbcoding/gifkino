@@ -1,25 +1,26 @@
 // Video import (desktop `pipeline/video.rs` and `ui/window/imports.rs`):
-// probe, the import dialog, then ffmpeg decoding straight to RGBA frames.
+// probe, the import dialog, then a decode straight to RGBA frames, by the
+// browser's own decoder when it can and by ffmpeg when it cannot.
 
 import type { App } from "../app";
 import { importBudget } from "../frameops/budget";
 import { t } from "../i18n";
 import type { FrameSource } from "../worker/protocol";
 import { importDialog } from "./dialog";
-import { cancelFfmpeg, Cancelled, decodeFrames, ffprobe, inputPath, loadFfmpeg } from "./ffmpeg";
-import { FRAMES_DEVICE } from "./ffmpeg-protocol";
+import { ffmpegReader, loadFfmpeg, probeWithFfmpeg } from "./ffmpeg";
 import type { ImportPlan, VideoInfo } from "./plan";
 import {
-  decodeArgs,
   defaultOptions,
   keptRate,
-  needsFfmpeg,
-  parseProbe,
+  needsVideoReader,
   planFor,
   planFrames,
   playbackFps,
-  sampleArgs,
 } from "./plan";
+import { Cancelled, DecodeError } from "./reader";
+import type { VideoReader } from "./reader";
+import { decodeStill } from "./still";
+import { browserReader, probeInBrowser } from "./webcodecs";
 
 /** gifkino-core `ESTIMATE_SAMPLES`: frames a size estimate encodes. */
 const ESTIMATE_SAMPLES = 8;
@@ -27,74 +28,70 @@ const ESTIMATE_SAMPLES = 8;
 export function install(app: App): void {
   app.registerImporter({
     accept: "video/*",
-    matches: (file) => needsFfmpeg(file.name),
-    load: (file) => importVideo(app, file),
+    matches: (file) => needsVideoReader(file.name),
+    load: async (file) => (await decodeStill(file)) ?? importVideo(app, file),
   });
 }
 
-/** Desktop `plan_import` → `confirm_oversize` → `load`. `null`: cancelled anywhere. */
+/** `null`: cancelled anywhere. */
 async function importVideo(app: App, file: File): Promise<FrameSource | null> {
+  try {
+    const source = await probeInBrowser(file);
+    if (source) return await importWith(app, browserReader, file, source);
+  } catch (error) {
+    // Damaged and unusual files stop the browser's decoder; ffmpeg reads on.
+    if (!(error instanceof DecodeError)) throw error;
+  }
   if (!(await loadFfmpeg(app))) return null;
+  return importWith(app, ffmpegReader, file, await probeWithFfmpeg(file));
+}
+
+/** Desktop `plan_import` → `confirm_oversize` → `load`. `null`: cancelled anywhere. */
+async function importWith(
+  app: App,
+  reader: VideoReader,
+  file: File,
+  source: VideoInfo,
+): Promise<FrameSource | null> {
   const budget = importBudget(false);
-  const plan = planFor(await probe(file), defaultOptions(budget));
   const choice = await importDialog({
     name: file.name,
-    plan,
+    plan: planFor(source, defaultOptions(budget)),
     budget,
     liftedBudget: importBudget(true),
-    measure: (chosen) => measureGif(app, file, chosen),
+    measure: (chosen) => measureGif(app, reader, file, chosen),
   });
   if (!choice) return null;
   try {
-    return await decodePlan(app, file, choice.plan);
+    return await decodePlan(app, reader, file, choice.plan);
   } catch (error) {
     if (error instanceof Cancelled) return null;
     throw error;
   }
 }
 
-/** Desktop `probe`. */
-async function probe(file: File): Promise<VideoInfo> {
-  const lines = await ffprobe(file, [
-    "-v",
-    "error",
-    "-select_streams",
-    "v:0",
-    "-show_entries",
-    "stream=width,height,r_frame_rate:format=duration",
-    "-of",
-    "default=noprint_wrappers=1:nokey=1",
-    inputPath(file),
-  ]);
-  if (lines.length === 0) throw new Error(`ffprobe could not read ${file.name}`);
-  return parseProbe(lines, file.name);
-}
-
 /** Desktop `import_planned`: exactly this plan, under a cancellable busy bar. */
-async function decodePlan(app: App, file: File, plan: ImportPlan): Promise<FrameSource> {
+async function decodePlan(
+  app: App,
+  reader: VideoReader,
+  file: File,
+  plan: ImportPlan,
+): Promise<FrameSource> {
   const expected = planFrames(plan);
   const label =
     expected === null ? t("Importing… {done} frames") : t("Importing… {done} / {total} frames");
   const frames: Uint8Array<ArrayBuffer>[] = [];
-  const { decoded, failed } = await app.withBusy(
+  const decoded = await app.withBusy(
     label,
     (report) => {
       report(0, expected);
-      const job = {
-        runs: [decodeArgs(plan, inputPath(file), FRAMES_DEVICE)],
-        frameBytes: plan.width * plan.height * 4,
-        dropNth: plan.dropNth,
-        cap: plan.cap,
-      };
-      return decodeFrames(file, job, (rgba) => {
+      return reader.decode(file, plan, (rgba) => {
         frames.push(rgba);
         report(frames.length, expected);
       });
     },
-    cancelFfmpeg,
+    () => reader.cancel(),
   );
-  // Stopping at the cap is a kept import, not a failure.
-  if (failed && frames.length < plan.cap) throw new Error(`ffmpeg failed to decode ${file.name}`);
   if (frames.length === 0) throw new Error(`${file.name} decoded to zero frames`);
   // The drop leaves fewer frames covering the same time: delays from the kept rate.
   const fps = keptRate(plan.fps, plan.dropNth, [decoded, frames.length]);
@@ -108,16 +105,15 @@ async function decodePlan(app: App, file: File, plan: ImportPlan): Promise<Frame
 }
 
 /** Desktop `estimate_gif_size`: a spread of sampled frames, encoded and extrapolated. */
-async function measureGif(app: App, file: File, plan: ImportPlan): Promise<number> {
+async function measureGif(
+  app: App,
+  reader: VideoReader,
+  file: File,
+  plan: ImportPlan,
+): Promise<number> {
   const frameBytes = plan.width * plan.height * 4;
   const samples: Uint8Array[] = [];
-  const job = {
-    runs: sampleArgs(plan, ESTIMATE_SAMPLES, inputPath(file), FRAMES_DEVICE),
-    frameBytes,
-    dropNth: null,
-    cap: ESTIMATE_SAMPLES,
-  };
-  await decodeFrames(file, job, (rgba) => samples.push(rgba));
+  await reader.sample(file, plan, ESTIMATE_SAMPLES, (rgba) => samples.push(rgba));
   if (samples.length === 0) throw new Error(`could not read any frames from ${file.name}`);
   const joined = new Uint8Array(samples.length * frameBytes);
   samples.forEach((sample, i) => joined.set(sample, i * frameBytes));

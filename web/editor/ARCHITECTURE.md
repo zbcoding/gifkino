@@ -169,10 +169,16 @@ Escape backs out of the crop tool, else drops the pick.
 
 ## Video import (`video/`)
 
-The desktop's `pipeline/video.rs` and import dialog on ffmpeg.wasm's
-single-thread core. The first video import asks before downloading the core
-(~30 MB) from jsDelivr, or unpkg if that fails, rather than from the canister,
-which would pay to store it. `vite.config.ts` pins the URL to the installed
+The desktop's `pipeline/video.rs` and import dialog over two `VideoReader`s
+(`reader.ts`), each in its own worker. `webcodecs.ts` goes first: Mediabunny
+reads MP4, MOV, WebM and Matroska and the browser decodes the frames. A file it
+cannot read, or that fails partway, goes to ffmpeg.wasm's single-thread core
+(`ffmpeg.ts`), which probes it again and reopens the dialog. `still.ts` decodes
+still WebP and AVIF images, which the wasm core does not read.
+
+The first import that needs ffmpeg asks before downloading its core
+(30 MB, about 7 MB compressed) from jsDelivr, or unpkg if that fails, rather
+than from the canister, which would pay to store it. `vite.config.ts` pins the URL to the installed
 `@ffmpeg/core`'s version and bakes in its wasm's SHA-256; a download that hashes
 differently is discarded, and the glue's own reference to the wasm is stripped
 so the build does not ship it. The core downloads under the busy bar
@@ -180,8 +186,8 @@ and compiles once per page; `ffmpeg.worker.ts` instantiates it and runs
 ffprobe and ffmpeg there, the file mounted read-only (WORKERFS) and the RGBA
 frames streamed out of a device file as they are written. `plan.ts` is the
 desktop's plan arithmetic and trim parsing (`plan_for`, `read_trim`, …), so the
-dialog's preview is the decode it runs. Cancel terminates the worker; the next
-job starts a fresh one from the compiled module.
+dialog's preview is the decode either reader runs. Cancel terminates the
+worker; the next job starts a fresh one, ffmpeg's from the compiled module.
 
 ## Keys, settings, translations (`keys/`, `settings/`, `i18n.ts`)
 

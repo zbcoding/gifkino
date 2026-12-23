@@ -6,7 +6,8 @@ import type { ImportOptions, VideoInfo } from "./plan";
 import {
   decodeArgs,
   defaultOptions,
-  needsFfmpeg,
+  frameTimes,
+  needsVideoReader,
   overBudget,
   parseProbe,
   parseRate,
@@ -54,12 +55,12 @@ describe("probe", () => {
     expect(() => parseProbe(["", ""], "a.mp3")).toThrow("a.mp3 has no video stream");
   });
 
-  test("what is neither a GIF nor a still goes to ffmpeg", () => {
-    expect(needsFfmpeg("clip.MP4")).toBe(true);
-    expect(needsFfmpeg("anim.webp")).toBe(true);
-    expect(needsFfmpeg("a.gif")).toBe(false);
-    expect(needsFfmpeg("photo.JPG")).toBe(false);
-    expect(needsFfmpeg("constructor")).toBe(true);
+  test("what is neither a GIF nor a core-decoded still goes to a video reader", () => {
+    expect(needsVideoReader("clip.MP4")).toBe(true);
+    expect(needsVideoReader("anim.webp")).toBe(true);
+    expect(needsVideoReader("a.gif")).toBe(false);
+    expect(needsVideoReader("photo.JPG")).toBe(false);
+    expect(needsVideoReader("constructor")).toBe(true);
   });
 });
 
@@ -161,6 +162,38 @@ describe("plan", () => {
     ]);
     const untouched = planFor(video(320, 240, 30, 2), options());
     expect(decodeArgs(untouched, "/i", "/f")).not.toContain("-vf");
+  });
+
+  test("the times picked name the frames ffmpeg would keep", () => {
+    /** The source frame on screen at `t`, its timestamps rounded to WebM's milliseconds. */
+    const shown = (t: number, fps: number) => {
+      let frame = 0;
+      while (Math.round(((frame + 1) * 1000) / fps) / 1000 <= t) frame += 1;
+      return frame;
+    };
+    const frames = (info: VideoInfo, overrides: Partial<ImportOptions>) => {
+      const { times, decoded } = frameTimes(planFor(info, options(overrides)));
+      return { shown: times.map((t) => shown(t, info.fps)), decoded };
+    };
+    const everyFrame = Array.from({ length: 60 }, (_, i) => i);
+    for (const fps of [24, 30000 / 1001, 30, 60000 / 1001]) {
+      const clip = video(64, 64, fps, 60 / fps);
+      expect(frames(clip, {})).toEqual({ shown: everyFrame, decoded: 60 });
+    }
+    const clip = video(64, 64, 30, 2);
+    // Half the rate shows every other frame, the first one included.
+    expect(frames(clip, { fps: 15 }).shown.slice(0, 4)).toEqual([0, 2, 4, 6]);
+    // A frame trim is inclusive at both ends.
+    const trim = { kind: "frames", first: 20, last: 24 } as const;
+    expect(frames(clip, { trim }).shown).toEqual([20, 21, 22, 23, 24]);
+    // The drop takes every third frame, and still counts it as walked.
+    const dropped = frames(clip, { trim: { kind: "frames", first: 0, last: 6 }, dropNth: 3 });
+    expect(dropped).toEqual({ shown: [0, 1, 3, 4, 6], decoded: 7 });
+  });
+
+  test("the times stop at the frames the budget buys", () => {
+    const plan = planFor(video(64, 64, 30, 10), options({ fps: 30, maxBytes: 64 * 64 * 4 * 5 }));
+    expect(frameTimes(plan).times).toHaveLength(5);
   });
 
   test("samples spread across the trimmed span at the planned size", () => {

@@ -1,5 +1,5 @@
 # connect-src: ffmpeg.wasm's ~30 MB core comes from an npm CDN on the first video
-# import (unpkg if jsDelivr fails), checked against its expected SHA-256 before use.
+# import the browser cannot decode itself (unpkg if jsDelivr fails), checked against its expected SHA-256 before use.
 # static.cloudflareinsights.com / cloudflareinsights.com: Cloudflare Web Analytics'
 # beacon script and the endpoint it reports page views to.
 /*

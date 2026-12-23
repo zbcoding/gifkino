@@ -207,6 +207,36 @@ export function decodeCap(plan: ImportPlan): number {
   return plan.dropNth === null ? plan.cap : decodedForKept(plan.cap, plan.dropNth) + 1;
 }
 
+/**
+ * When each frame the plan keeps is on screen, in seconds into the file, and
+ * how many were walked to pick them: `decodeArgs` for a reader that seeks.
+ * Each time sits half a source frame in, so a container's rounded timestamps
+ * never land it on the frame before.
+ */
+export function frameTimes(plan: ImportPlan): { times: number[]; decoded: number } {
+  const total = decodedFrames(plan) ?? Infinity;
+  const inset = 0.5 / Math.max(plan.source.fps, plan.fps);
+  const times: number[] = [];
+  let decoded = 0;
+  while (decoded < total && times.length < plan.cap) {
+    const at = plan.startS + decoded / plan.fps + inset;
+    decoded += 1;
+    if (plan.dropNth === null || decoded % plan.dropNth !== 0) times.push(at);
+  }
+  return { times, decoded };
+}
+
+/** Desktop `sample_frames`: `count` moments spread across what the plan takes. */
+export function sampleTimes(plan: ImportPlan, count: number): number[] {
+  const seconds = secondsTaken(plan.source, plan.startS, plan.spanS);
+  const spread = seconds !== null && seconds > 0.5 ? seconds : null;
+  return Array.from({ length: Math.max(count, 1) }, (_, i) =>
+    spread === null
+      ? plan.startS + i / Math.max(plan.fps, 1)
+      : plan.startS + (spread * (i + 0.5)) / count,
+  );
+}
+
 /** Desktop `ffmpeg_rgba`: decode `path` from `startS` to raw RGBA in `output`. */
 export function ffmpegRgba(path: string, startS: number, options: string[], output: string) {
   const seek = startS > 0 ? ["-ss", startS.toFixed(3)] : [];
@@ -239,21 +269,10 @@ export function decodeArgs(plan: ImportPlan, path: string, output: string): stri
   return ffmpegRgba(path, plan.startS, options, output);
 }
 
-/**
- * Desktop `sample_frames`: one seek-and-decode per sample, spread across what
- * the plan takes, at its output size.
- */
+/** Desktop `sample_frames`: one seek-and-decode per sample, at the plan's output size. */
 export function sampleArgs(plan: ImportPlan, count: number, path: string, output: string) {
-  const seconds = secondsTaken(plan.source, plan.startS, plan.spanS);
-  const spread = seconds !== null && seconds > 0.5 ? seconds : null;
   const options = ["-frames:v", "1", "-vf", `scale=${plan.width}:${plan.height}`];
-  return Array.from({ length: Math.max(count, 1) }, (_, i) => {
-    const at =
-      spread === null
-        ? plan.startS + i / Math.max(plan.fps, 1)
-        : plan.startS + (spread * (i + 0.5)) / count;
-    return ffmpegRgba(path, at, options, output);
-  });
+  return sampleTimes(plan, count).map((at) => ffmpegRgba(path, at, options, output));
 }
 
 // ---- The trim fields ----
@@ -356,10 +375,10 @@ export function trimExamples(inFrames: boolean, source: VideoInfo): [string, str
 }
 
 /**
- * Desktop `needs_ffmpeg`: what is neither a GIF nor a still image goes to
- * ffmpeg, including formats that can animate (WebP, APNG).
+ * Desktop `needs_ffmpeg`: what is neither a GIF nor a still image the core
+ * decodes, including formats that can animate (WebP, APNG).
  */
-export function needsFfmpeg(name: string): boolean {
+export function needsVideoReader(name: string): boolean {
   const extension = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? "";
   return extension !== "gif" && STILL_EXTENSIONS[extension] !== true;
 }

@@ -5,15 +5,16 @@
 
 import createCore from "@ffmpeg/core";
 import type { Core } from "@ffmpeg/core";
-import type { FfmpegReply, FfmpegRequest } from "./ffmpeg-protocol";
+import type { DecodeCounts, FfmpegRequest } from "./ffmpeg-protocol";
 import { FRAMES_DEVICE, INPUT_DIR } from "./ffmpeg-protocol";
+import type { DecodeReply } from "./reader";
 
 /** Where the bytes ffmpeg writes to `FRAMES_DEVICE` go during one run. */
 let sink: (bytes: Uint8Array) => void = () => {};
 /** Stdout lines of the run in progress: ffprobe's answer. */
 let stdout: string[] = [];
 
-const post = (reply: FfmpegReply, transfer: Transferable[] = []) =>
+const post = (reply: DecodeReply, transfer: Transferable[] = []) =>
   self.postMessage(reply, { transfer });
 
 async function load(module: WebAssembly.Module): Promise<Core> {
@@ -92,13 +93,13 @@ function decode(core: Core, request: Extract<FfmpegRequest, { type: "decode" }>)
     }
   });
   sink = () => {};
-  post({ id, kind: "done", decoded, kept, failed });
+  post({ id, kind: "result", value: { decoded, kept, failed } satisfies DecodeCounts });
 }
 
 function probe(core: Core, id: number, file: File, args: string[]) {
   stdout = [];
   withInput(core, file, () => core.ffprobe(...args));
-  post({ id, kind: "lines", lines: stdout });
+  post({ id, kind: "result", value: stdout });
 }
 
 let core: Promise<Core> | null = null;

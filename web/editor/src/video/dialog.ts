@@ -20,7 +20,7 @@ import {
 } from "./plan";
 import { extent, importBody, planSummary } from "./summary";
 
-/** Desktop `MEASURE_DEBOUNCE`: settings settle before ffmpeg is spent on a size. */
+/** Desktop `MEASURE_DEBOUNCE`: settings settle before a decode is spent on a size. */
 const MEASURE_DEBOUNCE_MS = 5000;
 
 export interface ImportChoice {

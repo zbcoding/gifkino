@@ -5,12 +5,10 @@ export const INPUT_DIR = "/input";
 /** The device file ffmpeg writes raw RGBA to, read out as it is written. */
 export const FRAMES_DEVICE = "/frames";
 
-export type FfmpegRequest =
-  | { type: "init"; module: WebAssembly.Module }
-  | { type: "probe"; id: number; file: File; args: string[] }
+export type FfmpegJob =
+  | { type: "probe"; file: File; args: string[] }
   | {
       type: "decode";
-      id: number;
       file: File;
       /** ffmpeg runs, one after the other, all writing to `FRAMES_DEVICE`. */
       runs: string[][];
@@ -21,8 +19,13 @@ export type FfmpegRequest =
       cap: number;
     };
 
-export type FfmpegReply =
-  | { id: number; kind: "lines"; lines: string[] }
-  | { id: number; kind: "frame"; rgba: Uint8Array<ArrayBuffer> }
-  | { id: number; kind: "done"; decoded: number; kept: number; failed: boolean }
-  | { id: number; kind: "error"; message: string };
+/** A probe answers with ffprobe's stdout lines, a decode with `DecodeCounts`. */
+export type FfmpegRequest =
+  | { type: "init"; module: WebAssembly.Module }
+  | (FfmpegJob & { id: number });
+
+export interface DecodeCounts {
+  decoded: number;
+  kept: number;
+  failed: boolean;
+}

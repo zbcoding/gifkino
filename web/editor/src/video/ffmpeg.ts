@@ -1,6 +1,7 @@
-// ffmpeg on the page's side: asked for once, downloaded once per session
-// under the busy bar, then driven in `ffmpeg.worker.ts`. The desktop finds
-// ffmpeg at startup (`pipeline/caps.rs`); here it is fetched on first use.
+// ffmpeg on the page's side, for files the browser's own decoder cannot take:
+// asked for once, downloaded once per session under the busy bar, then driven
+// in `ffmpeg.worker.ts`. The desktop finds ffmpeg at startup
+// (`pipeline/caps.rs`); here it is fetched on first use.
 //
 // The 30 MB core comes from a public npm CDN rather than this site's own
 // canister, which would pay to store it. It is the same file as the
@@ -10,8 +11,12 @@
 import type { App } from "../app";
 import { fill, t } from "../i18n";
 import { alertDialog } from "../ui/dialog";
-import type { FfmpegReply, FfmpegRequest } from "./ffmpeg-protocol";
-import { INPUT_DIR } from "./ffmpeg-protocol";
+import type { DecodeCounts, FfmpegJob, FfmpegRequest } from "./ffmpeg-protocol";
+import { FRAMES_DEVICE, INPUT_DIR } from "./ffmpeg-protocol";
+import { decodeArgs, parseProbe, sampleArgs } from "./plan";
+import type { VideoInfo } from "./plan";
+import { DecodeWorker } from "./reader";
+import type { VideoReader } from "./reader";
 
 const MB = 1024 * 1024;
 
@@ -20,9 +25,6 @@ const CORE_URLS = [
   `https://cdn.jsdelivr.net/npm/@ffmpeg/core@${__FFMPEG_CORE_VERSION__}/dist/esm/ffmpeg-core.wasm`,
   `https://unpkg.com/@ffmpeg/core@${__FFMPEG_CORE_VERSION__}/dist/esm/ffmpeg-core.wasm`,
 ];
-
-/** Thrown out of a decode the user cancelled. */
-export class Cancelled extends Error {}
 
 /** The compiled core: set once the download lands, so later imports skip both questions. */
 let compiled: WebAssembly.Module | null = null;
@@ -34,12 +36,12 @@ let compiled: WebAssembly.Module | null = null;
 export async function loadFfmpeg(app: App): Promise<boolean> {
   if (compiled) return true;
   const answer = await alertDialog({
-    // Translators: Title of the question asked before the first video import downloads ffmpeg.
+    // Translators: Title of the question asked before ffmpeg is first downloaded.
     title: t("Download ffmpeg?"),
     body: fill(
       // Translators: Body of the question before the first ffmpeg download. jsDelivr is a CDN's name; {version} is a version number such as 0.12.10.
       t(
-        "Importing video needs ffmpeg, about 30 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches.",
+        "This browser cannot decode this file by itself, so importing it needs ffmpeg, a download of about 7 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches.",
       ),
       { version: __FFMPEG_CORE_VERSION__ },
     ),
@@ -139,84 +141,64 @@ async function sha256(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 }
 
 /** Where `file` reads inside the worker. */
-export function inputPath(file: File): string {
+function inputPath(file: File): string {
   return `${INPUT_DIR}/${file.name}`;
 }
 
-type Pending = {
-  resolve(reply: FfmpegReply): void;
-  reject(error: Error): void;
-  onFrame?(rgba: Uint8Array<ArrayBuffer>): void;
+const worker = new DecodeWorker<FfmpegJob>(() => {
+  const started = new Worker(new URL("./ffmpeg.worker.ts", import.meta.url), { type: "module" });
+  started.postMessage({ type: "init", module: compiled! } satisfies FfmpegRequest);
+  return started;
+});
+
+/** Desktop `probe`. */
+export async function probeWithFfmpeg(file: File): Promise<VideoInfo> {
+  const args = [
+    "-v",
+    "error",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=width,height,r_frame_rate:format=duration",
+    "-of",
+    "default=noprint_wrappers=1:nokey=1",
+    inputPath(file),
+  ];
+  const lines = await worker.run<string[]>({ type: "probe", file, args });
+  if (lines.length === 0) throw new Error(`ffprobe could not read ${file.name}`);
+  return parseProbe(lines, file.name);
+}
+
+/** ffmpeg.wasm, once `loadFfmpeg` has fetched it. */
+export const ffmpegReader: VideoReader = {
+  async decode(file, plan, onFrame) {
+    const { decoded, kept, failed } = await worker.run<DecodeCounts>(
+      {
+        type: "decode",
+        file,
+        runs: [decodeArgs(plan, inputPath(file), FRAMES_DEVICE)],
+        frameBytes: plan.width * plan.height * 4,
+        dropNth: plan.dropNth,
+        cap: plan.cap,
+      },
+      onFrame,
+    );
+    // Stopping at the cap is a kept import, not a failure.
+    if (failed && kept < plan.cap) throw new Error(`ffmpeg failed to decode ${file.name}`);
+    return decoded;
+  },
+  async sample(file, plan, count, onFrame) {
+    await worker.run<DecodeCounts>(
+      {
+        type: "decode",
+        file,
+        runs: sampleArgs(plan, count, inputPath(file), FRAMES_DEVICE),
+        frameBytes: plan.width * plan.height * 4,
+        dropNth: null,
+        cap: count,
+      },
+      onFrame,
+    );
+  },
+  cancel: () => worker.cancel(),
 };
-
-let worker: Worker | null = null;
-let nextId = 1;
-const pending = new Map<number, Pending>();
-
-function ffmpegWorker(): Worker {
-  if (worker) return worker;
-  worker = new Worker(new URL("./ffmpeg.worker.ts", import.meta.url), { type: "module" });
-  worker.addEventListener("message", (event: MessageEvent<FfmpegReply>) => {
-    const reply = event.data;
-    const job = pending.get(reply.id);
-    if (!job) return;
-    if (reply.kind === "frame") return job.onFrame?.(reply.rgba);
-    pending.delete(reply.id);
-    if (reply.kind === "error") job.reject(new Error(reply.message));
-    else job.resolve(reply);
-  });
-  worker.addEventListener("error", (event) => {
-    for (const job of pending.values()) job.reject(new Error(event.message || "ffmpeg crashed"));
-    pending.clear();
-    stopWorker();
-  });
-  worker.postMessage({ type: "init", module: compiled! } satisfies FfmpegRequest);
-  return worker;
-}
-
-function stopWorker(): void {
-  worker?.terminate();
-  worker = null;
-}
-
-function send<R extends FfmpegReply["kind"]>(
-  request: FfmpegRequest & { id: number },
-  onFrame?: Pending["onFrame"],
-): Promise<Extract<FfmpegReply, { kind: R }>> {
-  const { promise, resolve, reject } = Promise.withResolvers<Extract<FfmpegReply, { kind: R }>>();
-  pending.set(request.id, { resolve: resolve as Pending["resolve"], reject, onFrame });
-  ffmpegWorker().postMessage(request);
-  return promise;
-}
-
-/** ffprobe's stdout for `args`, `file` mounted at `inputPath(file)`. */
-export async function ffprobe(file: File, args: string[]): Promise<string[]> {
-  const reply = await send<"lines">({ type: "probe", id: nextId++, file, args });
-  return reply.lines;
-}
-
-export interface DecodeJob {
-  runs: string[][];
-  frameBytes: number;
-  dropNth: number | null;
-  cap: number;
-}
-
-/** Run `job`'s ffmpeg runs, handing each kept frame to `onFrame` as it is written. */
-export function decodeFrames(
-  file: File,
-  job: DecodeJob,
-  onFrame: (rgba: Uint8Array<ArrayBuffer>) => void,
-): Promise<{ decoded: number; kept: number; failed: boolean }> {
-  return send<"done">({ type: "decode", id: nextId++, file, ...job }, onFrame);
-}
-
-/**
- * Stop whatever ffmpeg is running: the core cannot be interrupted, so the
- * worker goes and the next job starts a fresh one from the compiled module.
- */
-export function cancelFfmpeg(): void {
-  for (const job of pending.values()) job.reject(new Cancelled());
-  pending.clear();
-  stopWorker();
-}

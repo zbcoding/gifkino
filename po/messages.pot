@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gifkino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 11:25+0000\n"
+"POT-Creation-Date: 2026-12-23 07:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -103,7 +103,7 @@ msgid "Copy frames"
 msgstr ""
 
 #. Translators: Inserts the cut or copied frames after the frame on screen.
-#: src/keymap.rs:149 src/ui/window/strip.rs:336 web/editor/src/strip/strip.ts:128
+#: src/keymap.rs:149 src/ui/window/strip.rs:336 web/editor/src/strip/strip.ts:129
 msgid "Paste frames"
 msgstr ""
 
@@ -312,7 +312,7 @@ msgstr ""
 msgid "Keyboard shortcuts…"
 msgstr ""
 
-#: src/ui/window/build.rs:252 src/ui/window/dialogs.rs:62 web/editor/src/about/index.ts:89
+#: src/ui/window/build.rs:252 src/ui/window/dialogs.rs:62 web/editor/src/about/index.ts:90
 msgid "About"
 msgstr ""
 
@@ -385,7 +385,7 @@ msgstr ""
 msgid "Stroke"
 msgstr ""
 
-#: src/ui/window/build.rs:996 src/ui/window/controls.rs:95 src/ui/window/strip.rs:296 src/ui/window/tests.rs:1629 src/ui/window/tests.rs:1642 web/editor/src/overlays/sidebar.ts:99 web/editor/src/overlays/sidebar.ts:225 web/editor/src/strip/bands.ts:112
+#: src/ui/window/build.rs:996 src/ui/window/controls.rs:95 src/ui/window/strip.rs:296 src/ui/window/tests.rs:1647 src/ui/window/tests.rs:1660 web/editor/src/overlays/sidebar.ts:99 web/editor/src/overlays/sidebar.ts:225 web/editor/src/strip/bands.ts:112
 msgid "Delete overlay"
 msgstr ""
 
@@ -593,37 +593,37 @@ msgstr ""
 msgid "{count} frames selected"
 msgstr ""
 
-#: src/ui/window/dialogs.rs:83 web/editor/src/about/index.ts:60
+#: src/ui/window/dialogs.rs:83 web/editor/src/about/index.ts:61
 msgid "Details"
 msgstr ""
 
-#: src/ui/window/dialogs.rs:84 web/editor/src/about/index.ts:61
+#: src/ui/window/dialogs.rs:84 web/editor/src/about/index.ts:62
 msgid "Version"
 msgstr ""
 
-#: src/ui/window/dialogs.rs:86 web/editor/src/about/index.ts:62
+#: src/ui/window/dialogs.rs:86 web/editor/src/about/index.ts:63
 msgid "Repository"
 msgstr ""
 
-#: src/ui/window/dialogs.rs:93 web/editor/src/about/index.ts:72
+#: src/ui/window/dialogs.rs:93 web/editor/src/about/index.ts:73
 msgid "Feedback"
 msgstr ""
 
-#: src/ui/window/dialogs.rs:96 web/editor/src/about/index.ts:74
+#: src/ui/window/dialogs.rs:96 web/editor/src/about/index.ts:75
 msgid "Report an issue on GitHub"
 msgstr ""
 
 #. Translators: Why this is the first of the two feedback rows.
-#: src/ui/window/dialogs.rs:98 web/editor/src/about/index.ts:76
+#: src/ui/window/dialogs.rs:98 web/editor/src/about/index.ts:77
 msgid "Tracked and answered. Needs a GitHub account."
 msgstr ""
 
-#: src/ui/window/dialogs.rs:102 web/editor/src/about/index.ts:80
+#: src/ui/window/dialogs.rs:102 web/editor/src/about/index.ts:81
 msgid "Quick feedback form"
 msgstr ""
 
 #. Translators: The second feedback row, for a user with no account.
-#: src/ui/window/dialogs.rs:104 web/editor/src/about/index.ts:82
+#: src/ui/window/dialogs.rs:104 web/editor/src/about/index.ts:83
 msgid "About a minute, no account needed."
 msgstr ""
 
@@ -661,7 +661,7 @@ msgstr ""
 msgid "frames"
 msgstr ""
 
-#: src/ui/window/dialogs.rs:188 src/ui/window/dialogs.rs:431 src/ui/window/dialogs.rs:543 src/ui/window/dialogs.rs:605 src/ui/window/dialogs.rs:650 src/ui/window/dialogs.rs:736 src/ui/window/dialogs.rs:794 src/ui/window/dialogs.rs:833 src/ui/window/imports.rs:83 src/ui/window/imports.rs:905 web/editor/src/frameops/dialogs.ts:14 web/editor/src/overlays/crop.ts:170 web/editor/src/overlays/font.ts:76 web/editor/src/ui/layout.ts:89 web/editor/src/video/dialog.ts:101 web/editor/src/video/ffmpeg.ts:47
+#: src/ui/window/dialogs.rs:188 src/ui/window/dialogs.rs:431 src/ui/window/dialogs.rs:543 src/ui/window/dialogs.rs:605 src/ui/window/dialogs.rs:650 src/ui/window/dialogs.rs:736 src/ui/window/dialogs.rs:794 src/ui/window/dialogs.rs:833 src/ui/window/imports.rs:83 src/ui/window/imports.rs:905 web/editor/src/frameops/dialogs.ts:14 web/editor/src/overlays/crop.ts:170 web/editor/src/overlays/font.ts:76 web/editor/src/ui/layout.ts:89 web/editor/src/video/dialog.ts:101 web/editor/src/video/ffmpeg.ts:49
 msgid "Cancel"
 msgstr ""
 
@@ -777,7 +777,7 @@ msgid "Select the frames to fade across in the strip first: Shift+click for a ru
 msgstr ""
 
 #. Translators: Dismisses a dialog that only explains something.
-#: src/ui/window/dialogs.rs:700 src/ui/window/dialogs.rs:770 web/editor/src/about/index.ts:92 web/editor/src/frameops/dialogs.ts:20 web/editor/src/keys/dialog.ts:152 web/editor/src/settings/index.ts:109
+#: src/ui/window/dialogs.rs:700 src/ui/window/dialogs.rs:770 web/editor/src/about/index.ts:93 web/editor/src/frameops/dialogs.ts:20 web/editor/src/keys/dialog.ts:152 web/editor/src/settings/index.ts:109
 msgid "Close"
 msgstr ""
 
@@ -1176,77 +1176,77 @@ msgstr ""
 msgid "Could not write: {error}"
 msgstr ""
 
-#: src/ui/window/strip.rs:303 src/ui/window/tests.rs:1625 web/editor/src/strip/bands.ts:111
+#: src/ui/window/strip.rs:303 src/ui/window/tests.rs:1643 web/editor/src/strip/bands.ts:111
 msgid "Copy overlay to all frames"
 msgstr ""
 
-#: src/ui/window/strip.rs:305 src/ui/window/tests.rs:1638 web/editor/src/strip/bands.ts:110
+#: src/ui/window/strip.rs:305 src/ui/window/tests.rs:1656 web/editor/src/strip/bands.ts:110
 msgid "Copy overlay to selected frames"
 msgstr ""
 
-#: src/ui/window/strip.rs:341 web/editor/src/strip/strip.ts:133
+#: src/ui/window/strip.rs:341 web/editor/src/strip/strip.ts:134
 msgid "Set delay…"
 msgstr ""
 
-#: src/ui/window/strip.rs:343 web/editor/src/strip/strip.ts:122
+#: src/ui/window/strip.rs:343 web/editor/src/strip/strip.ts:123
 msgid "Move earlier"
 msgstr ""
 
-#: src/ui/window/strip.rs:344 web/editor/src/strip/strip.ts:123
+#: src/ui/window/strip.rs:344 web/editor/src/strip/strip.ts:124
 msgid "Move later"
 msgstr ""
 
-#: src/ui/window/strip.rs:346 web/editor/src/strip/strip.ts:125
+#: src/ui/window/strip.rs:346 web/editor/src/strip/strip.ts:126
 msgid "Move to position…"
 msgstr ""
 
-#: src/ui/window/strip.rs:349 web/editor/src/strip/strip.ts:136
+#: src/ui/window/strip.rs:349 web/editor/src/strip/strip.ts:137
 msgid "Insert frames from file…"
 msgstr ""
 
-#: src/ui/window/strip.rs:363 web/editor/src/strip/strip.ts:115
+#: src/ui/window/strip.rs:363 web/editor/src/strip/strip.ts:116
 msgid "Delete this frame"
 msgstr ""
 
-#: src/ui/window/strip.rs:364 web/editor/src/strip/strip.ts:116
+#: src/ui/window/strip.rs:364 web/editor/src/strip/strip.ts:117
 msgid "Duplicate this frame"
 msgstr ""
 
-#: src/ui/window/strip.rs:365 web/editor/src/strip/strip.ts:117
+#: src/ui/window/strip.rs:365 web/editor/src/strip/strip.ts:118
 msgid "Cut this frame"
 msgstr ""
 
-#: src/ui/window/strip.rs:366 web/editor/src/strip/strip.ts:118
+#: src/ui/window/strip.rs:366 web/editor/src/strip/strip.ts:119
 msgid "Copy this frame"
 msgstr ""
 
-#: src/ui/window/strip.rs:373 web/editor/src/strip/strip.ts:109
+#: src/ui/window/strip.rs:373 web/editor/src/strip/strip.ts:110
 msgid "Delete selected frames"
 msgstr ""
 
-#: src/ui/window/strip.rs:374 web/editor/src/strip/strip.ts:110
+#: src/ui/window/strip.rs:374 web/editor/src/strip/strip.ts:111
 msgid "Duplicate selected frames"
 msgstr ""
 
-#: src/ui/window/strip.rs:375 web/editor/src/strip/strip.ts:111
+#: src/ui/window/strip.rs:375 web/editor/src/strip/strip.ts:112
 msgid "Cut selected frames"
 msgstr ""
 
-#: src/ui/window/strip.rs:376 web/editor/src/strip/strip.ts:112
+#: src/ui/window/strip.rs:376 web/editor/src/strip/strip.ts:113
 msgid "Copy selected frames"
 msgstr ""
 
 #. Translators: Timeline menu row; the slider beside it makes each
-#: src/ui/window/strip.rs:457 web/editor/src/strip/strip.ts:163
+#: src/ui/window/strip.rs:457 web/editor/src/strip/strip.ts:164
 msgid "Frame width"
 msgstr ""
 
-#: src/ui/window/strip.rs:644 web/editor/src/strip/strip.ts:176
+#: src/ui/window/strip.rs:644 web/editor/src/strip/strip.ts:177
 msgid "Edited outside; overlays skip this frame"
 msgstr ""
 
 #. Translators: "cs" is centiseconds, the unit GIF stores frame delays in.
-#: src/ui/window/strip.rs:654 web/editor/src/strip/strip.ts:310
+#: src/ui/window/strip.rs:654 web/editor/src/strip/strip.ts:311
 msgid "Frame {number} · {delay} cs"
 msgstr ""
 
@@ -1270,7 +1270,7 @@ msgstr ""
 msgid "Frames removed"
 msgstr ""
 
-#: src/ui/window/view.rs:71 web/editor/src/video/index.ts:77
+#: src/ui/window/view.rs:71 web/editor/src/video/index.ts:82
 msgid "Importing… {done} / {total} frames"
 msgstr ""
 
@@ -1310,7 +1310,7 @@ msgstr ""
 msgid "Applying effect… {done} / {total} frames"
 msgstr ""
 
-#: src/ui/window/view.rs:99 web/editor/src/app.ts:230 web/editor/src/video/index.ts:77
+#: src/ui/window/view.rs:99 web/editor/src/app.ts:230 web/editor/src/video/index.ts:82
 msgid "Importing… {done} frames"
 msgstr ""
 
@@ -1403,12 +1403,12 @@ msgid "Applies to {count} selected frames"
 msgstr ""
 
 #. Translators: About dialog row that opens the website's combined about, terms of use and privacy page.
-#: web/editor/src/about/index.ts:65 web/editor/src/ui/layout.ts:42
+#: web/editor/src/about/index.ts:66 web/editor/src/ui/layout.ts:42
 msgid "Terms and privacy"
 msgstr ""
 
 #. Translators: Subtitle of the row that opens the website's terms and privacy page.
-#: web/editor/src/about/index.ts:67 web/editor/src/ui/layout.ts:40
+#: web/editor/src/about/index.ts:68 web/editor/src/ui/layout.ts:40
 msgid "Nothing you open leaves your device. For ages 13 and up."
 msgstr ""
 
@@ -1496,36 +1496,36 @@ msgstr ""
 msgid "Main menu"
 msgstr ""
 
-#. Translators: Title of the question asked before the first video import downloads ffmpeg.
-#: web/editor/src/video/ffmpeg.ts:38
+#. Translators: Title of the question asked before ffmpeg is first downloaded.
+#: web/editor/src/video/ffmpeg.ts:40
 msgid "Download ffmpeg?"
 msgstr ""
 
 #. Translators: Body of the question before the first ffmpeg download. jsDelivr is a CDN's name; {version} is a version number such as 0.12.10.
-#: web/editor/src/video/ffmpeg.ts:41
-msgid "Importing video needs ffmpeg, about 30 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches."
+#: web/editor/src/video/ffmpeg.ts:43
+msgid "This browser cannot decode this file by itself, so importing it needs ffmpeg, a download of about 7 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches."
 msgstr ""
 
 #. Translators: Button that starts the ffmpeg download.
-#: web/editor/src/video/ffmpeg.ts:49
+#: web/editor/src/video/ffmpeg.ts:51
 msgid "Download"
 msgstr ""
 
 #. Translators: Error when the ffmpeg file a CDN served failed its checksum check.
-#: web/editor/src/video/ffmpeg.ts:87
+#: web/editor/src/video/ffmpeg.ts:89
 msgid "The downloaded ffmpeg did not match the official package, so it was not used."
 msgstr ""
 
-#: web/editor/src/video/ffmpeg.ts:88
+#: web/editor/src/video/ffmpeg.ts:90
 msgid "Could not download ffmpeg: {reason}"
 msgstr ""
 
 #. Translators: Progress of the ffmpeg download; both values are megabytes.
-#: web/editor/src/video/ffmpeg.ts:105
+#: web/editor/src/video/ffmpeg.ts:107
 msgid "Downloading ffmpeg… {done} / {total} MB"
 msgstr ""
 
 #. Translators: Progress of the ffmpeg download when its size is unknown, in megabytes.
-#: web/editor/src/video/ffmpeg.ts:107
+#: web/editor/src/video/ffmpeg.ts:109
 msgid "Downloading ffmpeg… {done} MB"
 msgstr ""

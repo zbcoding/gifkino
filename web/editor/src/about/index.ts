@@ -1,6 +1,6 @@
 // ☰ ▸ About (desktop `dialogs.rs` `about_dialog`): Details, Feedback,
 // Licenses. The licences name what the page carries besides Gifkino's own
-// code: ffmpeg.wasm (downloaded on the first video import) and Gifsicle.
+// code: Gifsicle, Mediabunny, and ffmpeg.wasm (downloaded when a video needs it).
 
 import cargoToml from "../../../../Cargo.toml?raw";
 import iconUrl from "../../../public/images/icon.svg";
@@ -44,6 +44,7 @@ function showAbout(): void {
     factRow("Gifkino", "MIT"),
     factRow("FFmpeg (ffmpeg.wasm core)", "GPL-2.0-or-later"),
     factRow("Gifsicle", "GPL-2.0"),
+    factRow("Mediabunny", "MPL-2.0"),
   );
   licenses.append(h("p", { class: "pref-description" }, "© 2026 zbcoding"));
   const content = h(
