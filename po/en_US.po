@@ -311,7 +311,7 @@ msgstr "Add frames from file…"
 msgid "Keyboard shortcuts…"
 msgstr "Keyboard shortcuts…"
 
-#: src/ui/window/build.rs:252 src/ui/window/dialogs.rs:62 web/editor/src/about/index.ts:90
+#: src/ui/window/build.rs:252 src/ui/window/dialogs.rs:62 web/editor/src/about/index.ts:123
 msgid "About"
 msgstr "About"
 
@@ -598,41 +598,41 @@ msgstr "{count} frame selected"
 msgid "{count} frames selected"
 msgstr "{count} frames selected"
 
-#: src/ui/window/dialogs.rs:83 web/editor/src/about/index.ts:61
+#: src/ui/window/dialogs.rs:83 web/editor/src/about/index.ts:94
 msgid "Details"
 msgstr "Details"
 
-#: src/ui/window/dialogs.rs:84 web/editor/src/about/index.ts:62
+#: src/ui/window/dialogs.rs:84 web/editor/src/about/index.ts:95
 msgid "Version"
 msgstr "Version"
 
-#: src/ui/window/dialogs.rs:86 web/editor/src/about/index.ts:63
+#: src/ui/window/dialogs.rs:86 web/editor/src/about/index.ts:96
 msgid "Repository"
 msgstr "Repository"
 
-#: src/ui/window/dialogs.rs:93 web/editor/src/about/index.ts:73
+#: src/ui/window/dialogs.rs:93 web/editor/src/about/index.ts:106
 msgid "Feedback"
 msgstr "Feedback"
 
-#: src/ui/window/dialogs.rs:96 web/editor/src/about/index.ts:75
+#: src/ui/window/dialogs.rs:96 web/editor/src/about/index.ts:108
 msgid "Report an issue on GitHub"
 msgstr "Report an issue on GitHub"
 
 #. Translators: Why this is the first of the two feedback rows.
-#: src/ui/window/dialogs.rs:98 web/editor/src/about/index.ts:77
+#: src/ui/window/dialogs.rs:98 web/editor/src/about/index.ts:110
 msgid "Tracked and answered. Needs a GitHub account."
 msgstr "Tracked and answered. Needs a GitHub account."
 
-#: src/ui/window/dialogs.rs:102 web/editor/src/about/index.ts:81
+#: src/ui/window/dialogs.rs:102 web/editor/src/about/index.ts:114
 msgid "Quick feedback form"
 msgstr "Quick feedback form"
 
 #. Translators: The second feedback row, for a user with no account.
-#: src/ui/window/dialogs.rs:104 web/editor/src/about/index.ts:83
+#: src/ui/window/dialogs.rs:104 web/editor/src/about/index.ts:116
 msgid "About a minute, no account needed."
 msgstr "About a minute, no account needed."
 
-#: src/ui/window/dialogs.rs:110 web/editor/src/about/index.ts:43
+#: src/ui/window/dialogs.rs:110 web/editor/src/about/index.ts:48
 msgid "Licenses"
 msgstr "Licenses"
 
@@ -782,7 +782,7 @@ msgid "Select the frames to fade across in the strip first: Shift+click for a ru
 msgstr "Select the frames to fade across in the strip first: Shift+click for a run, or pick All frames."
 
 #. Translators: Dismisses a dialog that only explains something.
-#: src/ui/window/dialogs.rs:700 src/ui/window/dialogs.rs:770 web/editor/src/about/index.ts:93 web/editor/src/frameops/dialogs.ts:20 web/editor/src/keys/dialog.ts:152 web/editor/src/settings/index.ts:109
+#: src/ui/window/dialogs.rs:700 src/ui/window/dialogs.rs:770 web/editor/src/about/index.ts:126 web/editor/src/frameops/dialogs.ts:20 web/editor/src/keys/dialog.ts:152 web/editor/src/settings/index.ts:109
 msgid "Close"
 msgstr "Close"
 
@@ -1407,13 +1407,23 @@ msgstr "Applies to {count} selected frame"
 msgid "Applies to {count} selected frames"
 msgstr "Applies to {count} selected frames"
 
+#. Translators: About dialog row that opens the script the bundled Gifsicle was compiled with.
+#: web/editor/src/about/index.ts:62
+msgid "Gifsicle build script"
+msgstr "Gifsicle build script"
+
+#. Translators: Under the About dialog's list of licences. The names are the components' own.
+#: web/editor/src/about/index.ts:78
+msgid "FFmpeg, Gifsicle and Mediabunny link to their source code."
+msgstr "FFmpeg, Gifsicle and Mediabunny link to their source code."
+
 #. Translators: About dialog row that opens the website's combined about, terms of use and privacy page.
-#: web/editor/src/about/index.ts:66 web/editor/src/ui/layout.ts:42
+#: web/editor/src/about/index.ts:99 web/editor/src/ui/layout.ts:42
 msgid "Terms and privacy"
 msgstr "Terms and privacy"
 
 #. Translators: Subtitle of the row that opens the website's terms and privacy page.
-#: web/editor/src/about/index.ts:68 web/editor/src/ui/layout.ts:40
+#: web/editor/src/about/index.ts:101 web/editor/src/ui/layout.ts:40
 msgid "Nothing you open leaves your device. For ages 13 and up."
 msgstr "Nothing you open leaves your device. For ages 13 and up."
 

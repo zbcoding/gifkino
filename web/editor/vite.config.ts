@@ -6,9 +6,9 @@ import { defineConfig, type Plugin } from "vite-plus";
 // pinned to the installed package: its version picks the file, its SHA-256 is
 // what the download must hash to.
 const ffmpegCore = new URL("node_modules/@ffmpeg/core/", import.meta.url);
-const ffmpegCoreVersion: string = JSON.parse(
-  readFileSync(new URL("package.json", ffmpegCore), "utf8"),
-).version;
+const packageVersion = (folder: URL): string =>
+  JSON.parse(readFileSync(new URL("package.json", folder), "utf8")).version;
+const ffmpegCoreVersion = packageVersion(ffmpegCore);
 const ffmpegCoreSha256 = createHash("sha256")
   .update(readFileSync(new URL("dist/esm/ffmpeg-core.wasm", ffmpegCore)))
   .digest("hex");
@@ -51,6 +51,10 @@ export default defineConfig({
   define: {
     __FFMPEG_CORE_VERSION__: JSON.stringify(ffmpegCoreVersion),
     __FFMPEG_CORE_SHA256__: JSON.stringify(ffmpegCoreSha256),
+    // About links to the source of the version shipped.
+    __MEDIABUNNY_VERSION__: JSON.stringify(
+      packageVersion(new URL("node_modules/mediabunny/", import.meta.url)),
+    ),
   },
   fmt: {},
   lint: {

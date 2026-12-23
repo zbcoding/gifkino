@@ -25,3 +25,5 @@ declare module "@ffmpeg/core" {
 /** The installed `@ffmpeg/core`'s version and its wasm's SHA-256 (hex), set by `vite.config.ts`. */
 declare const __FFMPEG_CORE_VERSION__: string;
 declare const __FFMPEG_CORE_SHA256__: string;
+/** The installed `mediabunny`'s version, likewise. */
+declare const __MEDIABUNNY_VERSION__: string;

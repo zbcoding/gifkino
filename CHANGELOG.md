@@ -9,6 +9,8 @@
 - Videos the browser decodes keep their recorded rotation, so portrait clips
   import upright, and transparent WebM keeps its transparency.
 - Still WebP and AVIF images open without ffmpeg.
+- About links to the source code and versions of FFmpeg, Gifsicle and
+  Mediabunny.
 
 ## 0.1.8 — 2026-12-05
 

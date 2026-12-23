@@ -430,7 +430,7 @@ msgid "Keyboard shortcuts…"
 msgstr "Tastenkürzel…"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/build.rs:252 src/ui/window/dialogs.rs:62 web/editor/src/about/index.ts:90
+#: src/ui/window/build.rs:252 src/ui/window/dialogs.rs:62 web/editor/src/about/index.ts:123
 #, fuzzy
 msgid "About"
 msgstr "Info"
@@ -821,57 +821,57 @@ msgid "{count} frames selected"
 msgstr "{count} Bilder ausgewählt"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:83 web/editor/src/about/index.ts:61
+#: src/ui/window/dialogs.rs:83 web/editor/src/about/index.ts:94
 #, fuzzy
 msgid "Details"
 msgstr "Details"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:84 web/editor/src/about/index.ts:62
+#: src/ui/window/dialogs.rs:84 web/editor/src/about/index.ts:95
 #, fuzzy
 msgid "Version"
 msgstr "Version"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:86 web/editor/src/about/index.ts:63
+#: src/ui/window/dialogs.rs:86 web/editor/src/about/index.ts:96
 #, fuzzy
 msgid "Repository"
 msgstr "Repository"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:93 web/editor/src/about/index.ts:73
+#: src/ui/window/dialogs.rs:93 web/editor/src/about/index.ts:106
 #, fuzzy
 msgid "Feedback"
 msgstr "Feedback"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:96 web/editor/src/about/index.ts:75
+#: src/ui/window/dialogs.rs:96 web/editor/src/about/index.ts:108
 #, fuzzy
 msgid "Report an issue on GitHub"
 msgstr "Problem auf GitHub melden"
 
 #. Translators: Why this is the first of the two feedback rows.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:98 web/editor/src/about/index.ts:77
+#: src/ui/window/dialogs.rs:98 web/editor/src/about/index.ts:110
 #, fuzzy
 msgid "Tracked and answered. Needs a GitHub account."
 msgstr "Wird verfolgt und beantwortet. Erfordert ein GitHub-Konto."
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:102 web/editor/src/about/index.ts:81
+#: src/ui/window/dialogs.rs:102 web/editor/src/about/index.ts:114
 #, fuzzy
 msgid "Quick feedback form"
 msgstr "Kurzes Feedback-Formular"
 
 #. Translators: The second feedback row, for a user with no account.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:104 web/editor/src/about/index.ts:83
+#: src/ui/window/dialogs.rs:104 web/editor/src/about/index.ts:116
 #, fuzzy
 msgid "About a minute, no account needed."
 msgstr "Etwa eine Minute, kein Konto nötig."
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:110 web/editor/src/about/index.ts:43
+#: src/ui/window/dialogs.rs:110 web/editor/src/about/index.ts:48
 #, fuzzy
 msgid "Licenses"
 msgstr "Lizenzen"
@@ -1087,7 +1087,7 @@ msgstr "Wähle zuerst im Filmstreifen die Bilder für die Blende: Umschalt+Klick
 
 #. Translators: Dismisses a dialog that only explains something.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:700 src/ui/window/dialogs.rs:770 web/editor/src/about/index.ts:93 web/editor/src/frameops/dialogs.ts:20 web/editor/src/keys/dialog.ts:152 web/editor/src/settings/index.ts:109
+#: src/ui/window/dialogs.rs:700 src/ui/window/dialogs.rs:770 web/editor/src/about/index.ts:126 web/editor/src/frameops/dialogs.ts:20 web/editor/src/keys/dialog.ts:152 web/editor/src/settings/index.ts:109
 #, fuzzy
 msgid "Close"
 msgstr "Schließen"
@@ -1985,16 +1985,30 @@ msgstr "Gilt für {count} ausgewähltes Bild"
 msgid "Applies to {count} selected frames"
 msgstr "Gilt für {count} ausgewählte Bilder"
 
+#. Translators: About dialog row that opens the script the bundled Gifsicle was compiled with.
+#. AI-generated translation; human review requested.
+#: web/editor/src/about/index.ts:62
+#, fuzzy
+msgid "Gifsicle build script"
+msgstr "Gifsicle-Build-Skript"
+
+#. Translators: Under the About dialog's list of licences. The names are the components' own.
+#. AI-generated translation; human review requested.
+#: web/editor/src/about/index.ts:78
+#, fuzzy
+msgid "FFmpeg, Gifsicle and Mediabunny link to their source code."
+msgstr "FFmpeg, Gifsicle und Mediabunny verlinken auf ihren Quellcode."
+
 #. Translators: About dialog row that opens the website's combined about, terms of use and privacy page.
 #. AI-generated translation; human review requested.
-#: web/editor/src/about/index.ts:66 web/editor/src/ui/layout.ts:42
+#: web/editor/src/about/index.ts:99 web/editor/src/ui/layout.ts:42
 #, fuzzy
 msgid "Terms and privacy"
 msgstr "Nutzungsbedingungen und Datenschutz"
 
 #. Translators: Subtitle of the row that opens the website's terms and privacy page.
 #. AI-generated translation; human review requested.
-#: web/editor/src/about/index.ts:68 web/editor/src/ui/layout.ts:40
+#: web/editor/src/about/index.ts:101 web/editor/src/ui/layout.ts:40
 #, fuzzy
 msgid "Nothing you open leaves your device. For ages 13 and up."
 msgstr "Nichts, was Sie öffnen, verlässt Ihr Gerät. Ab 13 Jahren."

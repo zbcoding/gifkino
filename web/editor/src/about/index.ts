@@ -1,8 +1,9 @@
 // ☰ ▸ About (desktop `dialogs.rs` `about_dialog`): Details, Feedback,
-// Licenses. The licences name what the page carries besides Gifkino's own
+// Licenses. The licences name, and link to the source of, what the page carries besides Gifkino's own
 // code: Gifsicle, Mediabunny, and ffmpeg.wasm (downloaded when a video needs it).
 
 import cargoToml from "../../../../Cargo.toml?raw";
+import gifsicleBuild from "../gifsicle/build.sh?raw";
 import iconUrl from "../../../public/images/icon.svg";
 import type { App } from "../app";
 import { t } from "../i18n";
@@ -16,6 +17,10 @@ const FEEDBACK_FORM_URL = "https://tally.so/r/A7kKVz";
 export const TERMS_URL = "/terms/";
 /** The desktop app's version, so a release bumps `Cargo.toml` and nothing here. */
 const VERSION = /^version = "([^"]+)"/m.exec(cargoToml)?.[1] ?? "";
+/** The version `gifsicle.wasm` was built from. */
+const GIFSICLE_VERSION = /^gifsicle=(.+)$/m.exec(gifsicleBuild)?.[1] ?? "";
+/** The ffmpeg.wasm tag whose `packages/core` is `__FFMPEG_CORE_VERSION__`; the two are numbered apart. */
+const FFMPEG_CORE_TAG = "v12.15";
 
 export function install(app: App): void {
   app.registerCommand({ id: "about", label: "About", menu: "app", run: showAbout });
@@ -42,11 +47,39 @@ function showAbout(): void {
   const licenses = group(
     t("Licenses"),
     factRow("Gifkino", "MIT"),
-    factRow("FFmpeg (ffmpeg.wasm core)", "GPL-2.0-or-later"),
-    factRow("Gifsicle", "GPL-2.0"),
-    factRow("Mediabunny", "MPL-2.0"),
+    linkRow(
+      `FFmpeg (ffmpeg.wasm core ${__FFMPEG_CORE_VERSION__})`,
+      "GPL-2.0-or-later · © 2000–2023 the FFmpeg developers",
+      `https://github.com/ffmpegwasm/ffmpeg.wasm/tree/${FFMPEG_CORE_TAG}`,
+    ),
+    linkRow(
+      `Gifsicle ${GIFSICLE_VERSION}`,
+      "GPL-2.0 · © 1997–2025 Eddie Kohler",
+      `https://www.lcdf.org/gifsicle/gifsicle-${GIFSICLE_VERSION}.tar.gz`,
+    ),
+    linkRow(
+      // Translators: About dialog row that opens the script the bundled Gifsicle was compiled with.
+      t("Gifsicle build script"),
+      "web/editor/src/gifsicle/build.sh",
+      `${REPOSITORY_URL}/blob/main/web/editor/src/gifsicle/build.sh`,
+    ),
+    linkRow(
+      `Mediabunny ${__MEDIABUNNY_VERSION__}`,
+      "MPL-2.0 · © 2026 Vanilagy and contributors",
+      `https://github.com/Vanilagy/mediabunny/tree/v${__MEDIABUNNY_VERSION__}`,
+    ),
+    linkRow("GNU General Public License", "GPL-2.0", "/licenses/gpl-2.0.txt"),
   );
-  licenses.append(h("p", { class: "pref-description" }, "© 2026 zbcoding"));
+  licenses.append(
+    h(
+      "p",
+      { class: "pref-description" },
+      // Translators: Under the About dialog's list of licences. The names are the components' own.
+      t("FFmpeg, Gifsicle and Mediabunny link to their source code."),
+      h("br"),
+      "© 2026 zbcoding",
+    ),
+  );
   const content = h(
     "div",
     { class: "about" },
