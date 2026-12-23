@@ -53,6 +53,16 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.9" date="2026-12-23">
+      <description>
+        <p>Portrait videos import upright, and animated WebP files open.</p>
+        <ul>
+          <li>Portrait phone videos no longer import scrambled or squashed</li>
+          <li>Animated WebP files open, with every frame and its timing</li>
+          <li>About links to the source code of FFmpeg and Gifsicle</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.8" date="2026-12-05">
       <description>
         <p>Selections of several frame runs.</p>
