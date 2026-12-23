@@ -56,16 +56,22 @@ export function parseRate(text: string): number {
   return denominator === 0 ? 0 : (Number(n) || 0) / denominator;
 }
 
-/**
- * Desktop `probe`: ffprobe's `width`, `height`, `r_frame_rate`, `duration`
- * lines (`default=noprint_wrappers=1:nokey=1`).
- */
+/** Desktop `parse_probe`: ffprobe's `key=value` lines as the video ffmpeg will decode. */
 export function parseProbe(lines: string[], name: string): VideoInfo {
-  const [w, h, rate, duration] = lines.map((line) => line.trim());
-  const width = Math.trunc(Number(w)) || 0;
-  const height = Math.trunc(Number(h)) || 0;
+  const value = (key: string) =>
+    lines
+      .find((line) => line.trim().startsWith(`${key}=`))
+      ?.trim()
+      .slice(key.length + 1) ?? "";
+  let width = Math.trunc(Number(value("width"))) || 0;
+  let height = Math.trunc(Number(value("height"))) || 0;
   if (width <= 0 || height <= 0) throw new Error(`${name} has no video stream`);
-  const fps = rate === undefined ? 0 : parseRate(rate);
+  // The stored size is the camera sensor's. ffmpeg turns the frames upright as
+  // it decodes them, so a quarter turn swaps the size they come out at.
+  const rotation = Math.abs(Number(value("rotation")) || 0);
+  if (Math.abs((rotation % 180) - 90) < 1) [width, height] = [height, width];
+  const fps = parseRate(value("r_frame_rate"));
+  const duration = value("duration");
   const seconds = duration ? Number(duration) : NaN;
   return {
     width,

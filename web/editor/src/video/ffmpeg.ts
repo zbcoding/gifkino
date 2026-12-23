@@ -159,9 +159,9 @@ export async function probeWithFfmpeg(file: File): Promise<VideoInfo> {
     "-select_streams",
     "v:0",
     "-show_entries",
-    "stream=width,height,r_frame_rate:format=duration",
+    "stream=width,height,r_frame_rate:stream_side_data=rotation:format=duration",
     "-of",
-    "default=noprint_wrappers=1:nokey=1",
+    "default=noprint_wrappers=1",
     inputPath(file),
   ];
   const lines = await worker.run<string[]>({ type: "probe", file, args });

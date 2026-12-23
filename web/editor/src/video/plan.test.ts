@@ -49,10 +49,25 @@ describe("probe", () => {
     expect(parseRate("0/0")).toBe(0);
   });
 
-  test("ffprobe's four lines become the video, a missing rate becomes 25", () => {
-    expect(parseProbe(["320", "240", "30/1", "2.000000"], "a.mp4")).toEqual(video(320, 240, 30, 2));
-    expect(parseProbe(["320", "240", "0/0", "N/A"], "a.mp4")).toEqual(video(320, 240, 25, null));
-    expect(() => parseProbe(["", ""], "a.mp3")).toThrow("a.mp3 has no video stream");
+  test("ffprobe's lines become the video, a missing rate becomes 25", () => {
+    const probed = (...lines: string[]) =>
+      parseProbe(["width=320", "height=240", ...lines], "a.mp4");
+    expect(probed("r_frame_rate=30/1", "duration=2.000000")).toEqual(video(320, 240, 30, 2));
+    expect(probed("r_frame_rate=0/0", "duration=N/A")).toEqual(video(320, 240, 25, null));
+    expect(() => parseProbe(["duration=2.0"], "a.mp3")).toThrow("a.mp3 has no video stream");
+  });
+
+  // Phones store portrait clips lying down. Planned at the stored size, the
+  // upright frames ffmpeg writes are cut into rows of the wrong length.
+  test("a quarter turn swaps the size, a half turn does not", () => {
+    const size = (rotation: number) => {
+      const lines = ["width=320", "height=180", "r_frame_rate=30/1", `rotation=${rotation}`];
+      const { width, height, durationS } = parseProbe([...lines, "duration=2"], "a.mp4");
+      expect(durationS).toBe(2);
+      return [width, height];
+    };
+    for (const quarter of [90, -90, 270, -270]) expect(size(quarter)).toEqual([180, 320]);
+    for (const upright of [0, 180, -180]) expect(size(upright)).toEqual([320, 180]);
   });
 
   test("what is neither a GIF nor a core-decoded still goes to a video reader", () => {

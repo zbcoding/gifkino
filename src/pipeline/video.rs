@@ -30,35 +30,40 @@ impl VideoInfo {
 pub fn probe(path: &Path) -> Result<VideoInfo> {
     let out = Command::new("ffprobe")
         .args(["-v", "error", "-select_streams", "v:0", "-show_entries"])
-        .arg("stream=width,height,r_frame_rate:format=duration")
-        .args(["-of", "default=noprint_wrappers=1:nokey=1"])
+        .arg("stream=width,height,r_frame_rate:stream_side_data=rotation:format=duration")
+        .args(["-of", "default=noprint_wrappers=1"])
         .arg(path)
         .output()
         .context("running ffprobe")?;
     if !out.status.success() {
         bail!("ffprobe could not read {}", path.display());
     }
-    let text = String::from_utf8_lossy(&out.stdout);
-    let mut lines = text.lines();
-    let width = lines
-        .next()
-        .and_then(|l| l.trim().parse().ok())
-        .unwrap_or(0);
-    let height = lines
-        .next()
-        .and_then(|l| l.trim().parse().ok())
-        .unwrap_or(0);
-    let fps = lines.next().map(parse_rate).unwrap_or(0.0);
-    let duration_s = lines.next().and_then(|l| l.trim().parse::<f64>().ok());
+    parse_probe(&String::from_utf8_lossy(&out.stdout))
+        .with_context(|| format!("{} has no video stream", path.display()))
+}
 
-    if width == 0 || height == 0 {
-        bail!("{} has no video stream", path.display());
+/// ffprobe's `key=value` lines as the video ffmpeg will decode; `None` when
+/// they name no size.
+fn parse_probe(text: &str) -> Option<VideoInfo> {
+    let value = |key: &str| {
+        text.lines()
+            .filter_map(|line| line.trim().split_once('='))
+            .find_map(|(name, value)| (name == key).then_some(value))
+    };
+    let size = |key| value(key)?.parse().ok().filter(|n: &u32| *n > 0);
+    let (mut width, mut height) = (size("width")?, size("height")?);
+    // The stored size is the camera sensor's. ffmpeg turns the frames upright
+    // as it decodes them, so a quarter turn swaps the size they come out at.
+    let rotation = value("rotation").and_then(|r| r.parse::<f64>().ok());
+    if rotation.is_some_and(|degrees| (degrees.abs() % 180.0 - 90.0).abs() < 1.0) {
+        (width, height) = (height, width);
     }
-    Ok(VideoInfo {
+    let fps = value("r_frame_rate").map_or(0.0, parse_rate);
+    Some(VideoInfo {
         width,
         height,
         fps: if fps > 0.0 { fps } else { 25.0 },
-        duration_s,
+        duration_s: value("duration").and_then(|d| d.parse().ok()),
     })
 }
 
@@ -615,6 +620,63 @@ mod tests {
         assert!(took.as_secs() < 15, "sampling took {took:?}");
 
         let _ = std::fs::remove_file(&path);
+    }
+
+    /// Regression: a phone's portrait clip is stored lying down. Planned at
+    /// the stored size, its upright frames were cut into rows of the wrong
+    /// length and every one came out scrambled.
+    #[test]
+    fn a_rotated_clip_imports_upright() {
+        let Some(stored) = fixture("rotated-stored", "64x32", 10, 1) else {
+            return;
+        };
+        let turned = stored.with_file_name("gifkino-rotated.mp4");
+        let status = Command::new("ffmpeg")
+            .args(["-v", "error", "-y", "-display_rotation", "90", "-i"])
+            .arg(&stored)
+            .args(["-c", "copy"])
+            .arg(&turned)
+            .status()
+            .expect("running ffmpeg");
+        assert!(status.success(), "could not turn the fixture clip");
+
+        let options = ImportOptions::default();
+        let info = probe(&turned).unwrap();
+        let upright = import(&turned, &options, &mut |_, _| true).unwrap();
+        let lying = import(&stored, &options, &mut |_, _| true).unwrap();
+        let _ = std::fs::remove_file(&stored);
+        let _ = std::fs::remove_file(&turned);
+
+        assert_eq!((info.width, info.height), (32, 64));
+        assert_eq!(upright.len(), lying.len());
+        let expected = image::imageops::rotate270(&*lying[0].pixels);
+        let difference: u64 = upright[0]
+            .pixels
+            .iter()
+            .zip(expected.iter())
+            .map(|(a, b)| u64::from(a.abs_diff(*b)))
+            .sum();
+        let mean = difference as f64 / expected.len() as f64;
+        assert!(mean < 4.0, "not the same picture turned: {mean}");
+    }
+
+    #[test]
+    fn the_probe_reads_by_name_and_swaps_only_quarter_turns() {
+        let size = |rotation: &str| {
+            let text =
+                format!("width=320\nheight=180\nr_frame_rate=30/1\n{rotation}duration=2.5\n");
+            let info = parse_probe(&text).unwrap();
+            assert_eq!((info.fps, info.duration_s), (30.0, Some(2.5)));
+            (info.width, info.height)
+        };
+        assert_eq!(size(""), (320, 180));
+        for quarter in ["-90", "90", "270", "-270"] {
+            assert_eq!(size(&format!("rotation={quarter}\n")), (180, 320));
+        }
+        for upright in ["0", "180", "-180"] {
+            assert_eq!(size(&format!("rotation={upright}\n")), (320, 180));
+        }
+        assert_eq!(parse_probe("duration=2.5\n"), None);
     }
 
     #[test]
