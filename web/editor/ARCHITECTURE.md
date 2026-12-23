@@ -196,6 +196,14 @@ and trim parsing (`plan_for`, `read_trim`, …), so the dialog's preview is the
 decode either reader runs. Cancel terminates the worker; the next job starts a
 fresh one, ffmpeg's from the compiled module.
 
+If a wasm module's size becomes a problem, consider
+[wasmshake](https://github.com/Cyberistic/wasmshake), which removes unused code
+from a compiled module. Its large savings come from profiling sample inputs, and
+code the samples never ran then traps or loads from a second file: train it on
+every codec and container the import accepts, use `--on-cold=split` for files
+users pick, and check with `verify-shake`. A shaken ffmpeg core no longer matches
+the npm package, so it needs its own hosting, SHA-256 and prompt text.
+
 ## Keys, settings, translations (`keys/`, `settings/`, `i18n.ts`)
 
 One capture-phase `keydown` listener on the window runs the command whose id
