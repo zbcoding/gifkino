@@ -392,14 +392,14 @@ msgstr "Quadros adicionados"
 
 #. Translators: Shown when resized RGBA frames would exceed the configured memory limit.
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:954 src/ui/window/dialogs.rs:288 web/editor/src/frameops/dialogs.ts:244
+#: src/ui/window/actions.rs:954 src/ui/window/dialogs.rs:298 web/editor/src/frameops/dialogs.ts:244
 #, fuzzy
 msgid "That resize would use more memory than the configured limit."
 msgstr "Esse redimensionamento usaria mais memória do que o limite configurado."
 
 #. Translators: Toast after an edit. {change} is a past-tense edit name such as "Frames deleted".
 #. AI-generated translation; human review requested.
-#: src/ui/window/actions.rs:968 web/editor/src/app.ts:346
+#: src/ui/window/actions.rs:968 web/editor/src/app.ts:348
 #, fuzzy
 msgid "{change} on {count} frames"
 msgstr "{change} em {count} quadros"
@@ -442,7 +442,7 @@ msgid "Keyboard shortcuts…"
 msgstr "Atalhos de teclado…"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/build.rs:252 src/ui/window/dialogs.rs:62 web/editor/src/about/index.ts:123
+#: src/ui/window/build.rs:252 src/ui/window/dialogs.rs:63 web/editor/src/about/index.ts:123
 #, fuzzy
 msgid "About"
 msgstr "Sobre"
@@ -593,7 +593,7 @@ msgid "Crop / zoom"
 msgstr "Recortar / ampliar"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/build.rs:1138 src/ui/window/dialogs.rs:499 web/editor/src/overlays/crop.ts:101 web/editor/src/overlays/crop.ts:163
+#: src/ui/window/build.rs:1138 src/ui/window/dialogs.rs:509 web/editor/src/overlays/crop.ts:101 web/editor/src/overlays/crop.ts:163
 #, fuzzy
 msgid "Crop all frames"
 msgstr "Recortar todos os quadros"
@@ -857,93 +857,100 @@ msgid "{count} frames selected"
 msgstr "{count} quadros selecionados"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:83 web/editor/src/about/index.ts:94
+#: src/ui/window/dialogs.rs:84 web/editor/src/about/index.ts:94
 #, fuzzy
 msgid "Details"
 msgstr "Detalhes"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:84 web/editor/src/about/index.ts:95
+#: src/ui/window/dialogs.rs:85 web/editor/src/about/index.ts:95
 #, fuzzy
 msgid "Version"
 msgstr "Versão"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:86 web/editor/src/about/index.ts:96
+#: src/ui/window/dialogs.rs:87 web/editor/src/about/index.ts:96
 #, fuzzy
 msgid "Repository"
 msgstr "Repositório"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:93 web/editor/src/about/index.ts:106
+#: src/ui/window/dialogs.rs:94 web/editor/src/about/index.ts:106
 #, fuzzy
 msgid "Feedback"
 msgstr "Comentários"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:96 web/editor/src/about/index.ts:108
+#: src/ui/window/dialogs.rs:97 web/editor/src/about/index.ts:108
 #, fuzzy
 msgid "Report an issue on GitHub"
 msgstr "Relatar um problema no GitHub"
 
 #. Translators: Why this is the first of the two feedback rows.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:98 web/editor/src/about/index.ts:110
+#: src/ui/window/dialogs.rs:99 web/editor/src/about/index.ts:110
 #, fuzzy
 msgid "Tracked and answered. Needs a GitHub account."
 msgstr "Acompanhado e respondido. Requer uma conta no GitHub."
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:102 web/editor/src/about/index.ts:114
+#: src/ui/window/dialogs.rs:103 web/editor/src/about/index.ts:114
 #, fuzzy
 msgid "Quick feedback form"
 msgstr "Formulário rápido de comentários"
 
 #. Translators: The second feedback row, for a user with no account.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:104 web/editor/src/about/index.ts:116
+#: src/ui/window/dialogs.rs:105 web/editor/src/about/index.ts:116
 #, fuzzy
 msgid "About a minute, no account needed."
 msgstr "Cerca de um minuto, sem precisar de conta."
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:110 web/editor/src/about/index.ts:48
+#: src/ui/window/dialogs.rs:111 web/editor/src/about/index.ts:48
 #, fuzzy
 msgid "Licenses"
 msgstr "Licenças"
 
+#. Translators: Under the About dialog's list of licences. The names are the components' own.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:143 web/editor/src/frameops/dialogs.ts:56
+#: src/ui/window/dialogs.rs:115
+#, fuzzy
+msgid "FFmpeg and Gifsicle link to their source code."
+msgstr "FFmpeg e Gifsicle têm links para o código-fonte."
+
+#. AI-generated translation; human review requested.
+#: src/ui/window/dialogs.rs:153 web/editor/src/frameops/dialogs.ts:56
 #, fuzzy
 msgid "Remove frames"
 msgstr "Remover quadros"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:144 web/editor/src/frameops/dialogs.ts:57
+#: src/ui/window/dialogs.rs:154 web/editor/src/frameops/dialogs.ts:57
 #, fuzzy
 msgid "Delete one frame out of every N. Total duration is preserved, so the result plays at the same speed with fewer frames in it."
 msgstr "Exclui um quadro a cada N. A duração total é preservada, então o resultado é reproduzido na mesma velocidade com menos quadros."
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:150 web/editor/src/frameops/dialogs.ts:72
+#: src/ui/window/dialogs.rs:160 web/editor/src/frameops/dialogs.ts:72
 #, fuzzy
 msgid "Smart remove frames"
 msgstr "Remoção inteligente de quadros"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:151 web/editor/src/frameops/dialogs.ts:73
+#: src/ui/window/dialogs.rs:161 web/editor/src/frameops/dialogs.ts:73
 #, fuzzy
 msgid "Drop the frames that change the least, so a still section thins out before a moving one does. Duration is preserved."
 msgstr "Descarta os quadros que menos mudam, de modo que um trecho parado é reduzido antes de um em movimento. A duração é preservada."
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:172 web/editor/src/frameops/dialogs.ts:60
+#: src/ui/window/dialogs.rs:182 web/editor/src/frameops/dialogs.ts:60
 #, fuzzy
 msgid "Remove 1 frame in every"
 msgstr "Remover 1 quadro a cada"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:173 web/editor/src/frameops/dialogs.ts:76
+#: src/ui/window/dialogs.rs:183 web/editor/src/frameops/dialogs.ts:76
 #, fuzzy
 msgid "Remove this share of frames"
 msgstr "Remover esta proporção de quadros"
@@ -951,246 +958,246 @@ msgstr "Remover esta proporção de quadros"
 #. Translators: Unit after the "remove 1 frame in every N" field.
 #. Translators: The unit after the frame-drop field: "Drop one frame in every 3 frames".
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:181 src/ui/window/imports.rs:478 web/editor/src/frameops/dialogs.ts:64 web/editor/src/video/dialog.ts:282
+#: src/ui/window/dialogs.rs:191 src/ui/window/imports.rs:478 web/editor/src/frameops/dialogs.ts:64 web/editor/src/video/dialog.ts:282
 #, fuzzy
 msgid "frames"
 msgstr "quadros"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:188 src/ui/window/dialogs.rs:431 src/ui/window/dialogs.rs:543 src/ui/window/dialogs.rs:605 src/ui/window/dialogs.rs:650 src/ui/window/dialogs.rs:736 src/ui/window/dialogs.rs:794 src/ui/window/dialogs.rs:833 src/ui/window/imports.rs:83 src/ui/window/imports.rs:905 web/editor/src/frameops/dialogs.ts:14 web/editor/src/overlays/crop.ts:170 web/editor/src/overlays/font.ts:76 web/editor/src/ui/layout.ts:89 web/editor/src/video/dialog.ts:101 web/editor/src/video/ffmpeg.ts:49
+#: src/ui/window/dialogs.rs:198 src/ui/window/dialogs.rs:441 src/ui/window/dialogs.rs:553 src/ui/window/dialogs.rs:615 src/ui/window/dialogs.rs:660 src/ui/window/dialogs.rs:746 src/ui/window/dialogs.rs:804 src/ui/window/dialogs.rs:843 src/ui/window/imports.rs:83 src/ui/window/imports.rs:905 web/editor/src/frameops/dialogs.ts:14 web/editor/src/overlays/crop.ts:170 web/editor/src/overlays/font.ts:76 web/editor/src/ui/layout.ts:89 web/editor/src/video/dialog.ts:101 web/editor/src/video/ffmpeg.ts:49
 #, fuzzy
 msgid "Cancel"
 msgstr "Cancelar"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:189 src/ui/window/dialogs.rs:432 src/ui/window/dialogs.rs:544 src/ui/window/dialogs.rs:606 src/ui/window/dialogs.rs:651 src/ui/window/dialogs.rs:737 src/ui/window/dialogs.rs:795 web/editor/src/frameops/dialogs.ts:15 web/editor/src/overlays/crop.ts:171
+#: src/ui/window/dialogs.rs:199 src/ui/window/dialogs.rs:442 src/ui/window/dialogs.rs:554 src/ui/window/dialogs.rs:616 src/ui/window/dialogs.rs:661 src/ui/window/dialogs.rs:747 src/ui/window/dialogs.rs:805 web/editor/src/frameops/dialogs.ts:15 web/editor/src/overlays/crop.ts:171
 #, fuzzy
 msgid "Apply"
 msgstr "Aplicar"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:281 src/ui/window/imports.rs:1064 web/editor/src/frameops/dialogs.ts:243 web/editor/src/video/summary.ts:90
+#: src/ui/window/dialogs.rs:291 src/ui/window/imports.rs:1064 web/editor/src/frameops/dialogs.ts:243 web/editor/src/video/summary.ts:90
 #, fuzzy
 msgid "{size} in memory"
 msgstr "{size} em memória"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:392 web/editor/src/frameops/dialogs.ts:233
+#: src/ui/window/dialogs.rs:402 web/editor/src/frameops/dialogs.ts:233
 #, fuzzy
 msgid "Resize"
 msgstr "Redimensionar"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:393 web/editor/src/frameops/dialogs.ts:234
+#: src/ui/window/dialogs.rs:403 web/editor/src/frameops/dialogs.ts:234
 #, fuzzy
 msgid "Scale every frame, and the overlays with them."
 msgstr "Redimensiona todos os quadros, junto com as sobreposições."
 
 #. Translators: Abbreviation for pixels, shown after a pair of size fields.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:403 web/editor/src/frameops/dialogs.ts:227
+#: src/ui/window/dialogs.rs:413 web/editor/src/frameops/dialogs.ts:227
 #, fuzzy
 msgid "New size"
 msgstr "Novo tamanho"
 
 #. Translators: Abbreviation for pixels, shown after a pair of size fields.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:410 src/ui/window/imports.rs:334 web/editor/src/frameops/dialogs.ts:227 web/editor/src/video/dialog.ts:90
+#: src/ui/window/dialogs.rs:420 src/ui/window/imports.rs:334 web/editor/src/frameops/dialogs.ts:227 web/editor/src/video/dialog.ts:90
 #, fuzzy
 msgid "px"
 msgstr "px"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:414 src/ui/window/imports.rs:36 web/editor/src/frameops/dialogs.ts:228 web/editor/src/video/dialog.ts:91
+#: src/ui/window/dialogs.rs:424 src/ui/window/imports.rs:36 web/editor/src/frameops/dialogs.ts:228 web/editor/src/video/dialog.ts:91
 #, fuzzy
 msgid "Keep aspect ratio"
 msgstr "Manter proporção"
 
 #. Translators: Explains that this crop changes the shared GIF canvas and moves overlays with it.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:501 web/editor/src/overlays/crop.ts:165
+#: src/ui/window/dialogs.rs:511 web/editor/src/overlays/crop.ts:165
 #, fuzzy
 msgid "Keep this box in every frame. The canvas shrinks to fit it, and overlays move with the crop."
 msgstr "Mantém esta caixa em todos os quadros. A tela encolhe para caber nela, e as sobreposições acompanham o recorte."
 
 #. Translators: Horizontal size of the crop box, in image pixels.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:533 web/editor/src/overlays/crop.ts:158
+#: src/ui/window/dialogs.rs:543 web/editor/src/overlays/crop.ts:158
 #, fuzzy
 msgid "Width"
 msgstr "Largura"
 
 #. Translators: Vertical size of the crop box, in image pixels.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:535 web/editor/src/overlays/crop.ts:160
+#: src/ui/window/dialogs.rs:545 web/editor/src/overlays/crop.ts:160
 #, fuzzy
 msgid "Height"
 msgstr "Altura"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:572 web/editor/src/frameops/dialogs.ts:87
+#: src/ui/window/dialogs.rs:582 web/editor/src/frameops/dialogs.ts:87
 #, fuzzy
 msgid "Frame delay"
 msgstr "Atraso do quadro"
 
 #. Translators: GIF stores frame delays in centiseconds.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:574 web/editor/src/frameops/dialogs.ts:89
+#: src/ui/window/dialogs.rs:584 web/editor/src/frameops/dialogs.ts:89
 #, fuzzy
 msgid "How long this frame is held, in hundredths of a second."
 msgstr "Por quanto tempo este quadro é exibido, em centésimos de segundo."
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:585 src/ui/window/dialogs.rs:826 web/editor/src/frameops/dialogs.ts:92 web/editor/src/frameops/dialogs.ts:118
+#: src/ui/window/dialogs.rs:595 src/ui/window/dialogs.rs:836 web/editor/src/frameops/dialogs.ts:92 web/editor/src/frameops/dialogs.ts:118
 #, fuzzy
 msgid "Frame {number}"
 msgstr "Quadro {number}"
 
 #. Translators: Frame delay dialog row: the selected frames the new delay applies to.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:593
+#: src/ui/window/dialogs.rs:603
 #, fuzzy
 msgid "{count} selected frame"
 msgstr "{count} quadro selecionado"
 
 #. Translators: Frame delay dialog row: the selected frames the new delay applies to.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:593
+#: src/ui/window/dialogs.rs:603
 #, fuzzy
 msgid "{count} selected frames"
 msgstr "{count} quadros selecionados"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:631 web/editor/src/frameops/dialogs.ts:103
+#: src/ui/window/dialogs.rs:641 web/editor/src/frameops/dialogs.ts:103
 #, fuzzy
 msgid "Set delay for all frames"
 msgstr "Definir atraso para todos os quadros"
 
 #. Translators: GIF stores frame delays in centiseconds.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:633 web/editor/src/frameops/dialogs.ts:105
+#: src/ui/window/dialogs.rs:643 web/editor/src/frameops/dialogs.ts:105
 #, fuzzy
 msgid "How long every frame is held, in hundredths of a second."
 msgstr "Por quanto tempo cada quadro é exibido, em centésimos de segundo."
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:643 web/editor/src/frameops/dialogs.ts:106
+#: src/ui/window/dialogs.rs:653 web/editor/src/frameops/dialogs.ts:106
 #, fuzzy
 msgid "All {count} frames"
 msgstr "Todos os {count} quadros"
 
 #. Translators: A fade color.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:667
+#: src/ui/window/dialogs.rs:677
 #, fuzzy
 msgid "Black"
 msgstr "Preto"
 
 #. Translators: A fade color.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:669
+#: src/ui/window/dialogs.rs:679
 #, fuzzy
 msgid "White"
 msgstr "Branco"
 
 #. Translators: A fade color: the frames fade to see-through.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:671
+#: src/ui/window/dialogs.rs:681
 #, fuzzy
 msgid "Transparent"
 msgstr "Transparente"
 
 #. Translators: Dialog title; the frames in scope brighten in from a solid color.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:686 web/editor/src/frameops/dialogs.ts:146
+#: src/ui/window/dialogs.rs:696 web/editor/src/frameops/dialogs.ts:146
 #, fuzzy
 msgid "Fade in"
 msgstr "Esmaecer entrada"
 
 #. Translators: Dialog title; the frames in scope sink out to a solid color.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:688 web/editor/src/frameops/dialogs.ts:148
+#: src/ui/window/dialogs.rs:698 web/editor/src/frameops/dialogs.ts:148
 #, fuzzy
 msgid "Fade out"
 msgstr "Esmaecer saída"
 
 #. Translators: Shown when Fade in/out is picked with only one frame in scope.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:694 web/editor/src/frameops/dialogs.ts:153
+#: src/ui/window/dialogs.rs:704 web/editor/src/frameops/dialogs.ts:153
 #, fuzzy
 msgid "Select the frames to fade across in the strip first: Shift+click for a run, or pick All frames."
 msgstr "Primeiro selecione na faixa os quadros a esmaecer: Shift+clique para um intervalo, ou escolha Todos os quadros."
 
 #. Translators: Dismisses a dialog that only explains something.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:700 src/ui/window/dialogs.rs:770 web/editor/src/about/index.ts:126 web/editor/src/frameops/dialogs.ts:20 web/editor/src/keys/dialog.ts:152 web/editor/src/settings/index.ts:109
+#: src/ui/window/dialogs.rs:710 src/ui/window/dialogs.rs:780 web/editor/src/about/index.ts:126 web/editor/src/frameops/dialogs.ts:20 web/editor/src/keys/dialog.ts:152 web/editor/src/settings/index.ts:109
 #, fuzzy
 msgid "Close"
 msgstr "Fechar"
 
 #. Translators: {count} is a number of frames, at least 2.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:706 web/editor/src/frameops/dialogs.ts:161
+#: src/ui/window/dialogs.rs:716 web/editor/src/frameops/dialogs.ts:161
 #, fuzzy
 msgid "The {count} frames in scope climb from a solid color to the full picture."
 msgstr "Os {count} quadros do escopo passam de uma cor sólida para a imagem completa."
 
 #. Translators: {count} is a number of frames, at least 2.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:708 web/editor/src/frameops/dialogs.ts:163
+#: src/ui/window/dialogs.rs:718 web/editor/src/frameops/dialogs.ts:163
 #, fuzzy
 msgid "The {count} frames in scope sink from the full picture to a solid color."
 msgstr "Os {count} quadros do escopo passam da imagem completa para uma cor sólida."
 
 #. Translators: Subtitle on the Transparent fade color.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:720 web/editor/src/frameops/dialogs.ts:170
+#: src/ui/window/dialogs.rs:730 web/editor/src/frameops/dialogs.ts:170
 #, fuzzy
 msgid "A GIF pixel is either opaque or clear, so this fade shows as dithering."
 msgstr "Um pixel de GIF é opaco ou transparente, então este esmaecimento aparece como pontilhado."
 
 #. Translators: Dialog title for blending the end of the animation into its start.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:763 web/editor/src/frameops/dialogs.ts:188
+#: src/ui/window/dialogs.rs:773 web/editor/src/frameops/dialogs.ts:188
 #, fuzzy
 msgid "Cross-fade the loop"
 msgstr "Transição cruzada do loop"
 
 #. Translators: Shown when the document has a single frame.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:768 web/editor/src/frameops/dialogs.ts:191
+#: src/ui/window/dialogs.rs:778 web/editor/src/frameops/dialogs.ts:191
 #, fuzzy
 msgid "A loop cross-fade needs at least two frames."
 msgstr "Uma transição cruzada do loop requer pelo menos dois quadros."
 
 #. Translators: Body of the loop cross-fade dialog.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:777 web/editor/src/frameops/dialogs.ts:196
+#: src/ui/window/dialogs.rs:787 web/editor/src/frameops/dialogs.ts:196
 #, fuzzy
 msgid "The last frames dissolve into the first ones, so the end plays into the start without a cut. The first frames are then removed, since the dissolve already shows them: the animation gets that many frames shorter."
 msgstr "Os últimos quadros se dissolvem nos primeiros, de modo que o final emenda no início sem corte. Os primeiros quadros são então removidos, já que a dissolução já os mostra: a animação fica essa quantidade de quadros mais curta."
 
 #. Translators: How many frames at each end the loop cross-fade blends.
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:789 web/editor/src/frameops/dialogs.ts:200
+#: src/ui/window/dialogs.rs:799 web/editor/src/frameops/dialogs.ts:200
 #, fuzzy
 msgid "Frames to blend"
 msgstr "Quadros a mesclar"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:817 web/editor/src/frameops/dialogs.ts:116
+#: src/ui/window/dialogs.rs:827 web/editor/src/frameops/dialogs.ts:116
 #, fuzzy
 msgid "Move frame"
 msgstr "Mover quadro"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:818 web/editor/src/frameops/dialogs.ts:117
+#: src/ui/window/dialogs.rs:828 web/editor/src/frameops/dialogs.ts:117
 #, fuzzy
 msgid "Where should this frame go?"
 msgstr "Para onde este quadro deve ir?"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/dialogs.rs:834 web/editor/src/frameops/dialogs.ts:121
+#: src/ui/window/dialogs.rs:844 web/editor/src/frameops/dialogs.ts:121
 #, fuzzy
 msgid "Move"
 msgstr "Mover"
@@ -1816,7 +1823,7 @@ msgid "Frame {number} · {delay} cs"
 msgstr "Quadro {number} · {delay} cs"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/update.rs:194 web/editor/src/app.ts:261
+#: src/ui/window/update.rs:194 web/editor/src/app.ts:263
 #, fuzzy
 msgid "Exported to {path} · {size} KB"
 msgstr "Exportado para {path} · {size} KB"
@@ -1889,7 +1896,7 @@ msgstr "Ajustando… {done} / {total} quadros"
 
 #. Translators: Progress while the document is being written out as a GIF; both values are frame counts.
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:84 web/editor/src/app.ts:253
+#: src/ui/window/view.rs:84 web/editor/src/app.ts:255
 #, fuzzy
 msgid "Exporting… {done} / {total} frames"
 msgstr "Exportando… {done} / {total} quadros"
@@ -1902,7 +1909,7 @@ msgid "Applying effect… {done} / {total} frames"
 msgstr "Aplicando efeito… {done} / {total} quadros"
 
 #. AI-generated translation; human review requested.
-#: src/ui/window/view.rs:99 web/editor/src/app.ts:230 web/editor/src/video/index.ts:82
+#: src/ui/window/view.rs:99 web/editor/src/app.ts:232 web/editor/src/video/index.ts:82
 #, fuzzy
 msgid "Importing… {done} frames"
 msgstr "Importando… {done} quadros"

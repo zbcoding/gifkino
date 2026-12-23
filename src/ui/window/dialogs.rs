@@ -54,7 +54,8 @@ pub(super) fn fact_row(title: &str, value: &str) -> adw::ActionRow {
 /// The version is the crate's, so a release bumps `Cargo.toml` and nothing
 /// here. The licences name what a download carries besides Gifkino's own MIT
 /// code: the GTK stack it links against and the two programs it drives as
-/// subprocesses, which are the copyleft ones. Statically linked crates are
+/// subprocesses, which are the copyleft ones and link to where every version's
+/// source is, since each package carries its own. Statically linked crates are
 /// not listed — a licence name in a dialog is not attribution, and their
 /// texts belong in the bundled third-party notice file.
 pub(super) fn about_dialog() -> adw::PreferencesDialog {
@@ -108,17 +109,26 @@ pub(super) fn about_dialog() -> adw::PreferencesDialog {
 
     let licenses = adw::PreferencesGroup::builder()
         .title(t("Licenses"))
-        .description("© 2026 zbcoding")
+        .description(format!(
+            "{}\n© 2026 zbcoding",
+            // Translators: Under the About dialog's list of licences. The names are the components' own.
+            t("FFmpeg and Gifsicle link to their source code.")
+        ))
         .build();
     licenses.add(&fact_row("Gifkino", "MIT"));
     licenses.add(&fact_row("GTK · libadwaita", "LGPL-2.1-or-later"));
     // Ubuntu builds ffmpeg with --enable-gpl and the flatpak does not; either
     // way it is a separate program, not linked in.
-    licenses.add(&fact_row(
+    licenses.add(&link_row(
         "FFmpeg",
         "LGPL-2.1-or-later (GPL-2.0-or-later in GPL-enabled builds)",
+        "https://ffmpeg.org/releases/",
     ));
-    licenses.add(&fact_row("Gifsicle", "GPL-2.0-or-later"));
+    licenses.add(&link_row(
+        "Gifsicle",
+        "GPL-2.0",
+        "https://www.lcdf.org/gifsicle/",
+    ));
     page.add(&licenses);
 
     dialog.add(&page);
