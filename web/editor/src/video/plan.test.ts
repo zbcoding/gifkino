@@ -72,7 +72,7 @@ describe("probe", () => {
 
   test("what is neither a GIF nor a core-decoded still goes to a video reader", () => {
     expect(needsVideoReader("clip.MP4")).toBe(true);
-    expect(needsVideoReader("anim.webp")).toBe(true);
+    expect(needsVideoReader("anim.webp")).toBe(false);
     expect(needsVideoReader("a.gif")).toBe(false);
     expect(needsVideoReader("photo.JPG")).toBe(false);
     expect(needsVideoReader("constructor")).toBe(true);

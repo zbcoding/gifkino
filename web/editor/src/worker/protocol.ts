@@ -26,6 +26,7 @@ export interface Picture {
 /** Decoded-elsewhere input for `stage`. `rgba` frames are `width*height*4` bytes each. */
 export type FrameSource =
   | { kind: "gif"; bytes: Uint8Array<ArrayBuffer> }
+  | { kind: "webp"; bytes: Uint8Array<ArrayBuffer> }
   | { kind: "image"; bytes: Uint8Array<ArrayBuffer> }
   | {
       kind: "rgba";

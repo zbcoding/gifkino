@@ -17,12 +17,15 @@ import type { Request } from "./protocol";
 import { rasterizeText } from "./text";
 
 const decode: Decode = (source, progress) => {
+  const report = (decoded: number) => {
+    progress(decoded);
+    return true;
+  };
   switch (source.kind) {
     case "gif":
-      return Frames.fromGif(source.bytes, (decoded) => {
-        progress(decoded);
-        return true;
-      });
+      return Frames.fromGif(source.bytes, report);
+    case "webp":
+      return Frames.fromWebp(source.bytes, report);
     case "image":
       return Frames.fromImage(source.bytes);
     case "rgba": {

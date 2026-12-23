@@ -71,6 +71,7 @@ interface ExportSettings { width?: number | null; speed?: number; colors?: numbe
 | Member | |
 |---|---|
 | `Frames.fromGif(bytes, progress \| null)` | Every frame, full canvas, disposal applied, per-frame delays kept. `progress(decoded)` returning `false` stops the decode there and keeps what decoded. Throws on a broken or frameless GIF. |
+| `Frames.fromWebp(bytes, progress \| null)` | The same for a WebP; a still is one frame, delay 10 cs. |
 | `Frames.fromImage(bytes)` | One still (PNG, JPEG, BMP, TIFF, TGA, ICO, QOI, PNM), delay 10 cs. Throws if undecodable. |
 | `new Frames()` + `push(width, height, rgba, delayCs)` | Raw RGBA frames, e.g. video frames ffmpeg decoded. `rgba` is `width*height*4` bytes or it throws. Use `delaysForFps(fps, count)` for the delays. |
 | `length`, `width`, `height` | Count; the first frame's size (0 when empty). |

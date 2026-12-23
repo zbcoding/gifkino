@@ -2,13 +2,21 @@
 
 ## Unreleased
 
+### Fixes
+
+- Portrait phone videos no longer import scrambled or squashed.
+- Animated WebP files open, with every frame and its timing. WebP no longer
+  needs ffmpeg.
+- About links to the source code of FFmpeg and Gifsicle, and names Gifsicle's
+  license correctly: GPL-2.0 only.
+
 ### Browser editor
 
 - Videos the browser can decode, such as most MP4 and WebM files, import
   without downloading ffmpeg. Others still ask for the download first.
 - Videos the browser decodes keep their recorded rotation, so portrait clips
   import upright, and transparent WebM keeps its transparency.
-- Still WebP and AVIF images open without ffmpeg.
+- Still AVIF images open without ffmpeg.
 - About links to the source code and versions of FFmpeg, Gifsicle and
   Mediabunny.
 

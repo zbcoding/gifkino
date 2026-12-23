@@ -12,7 +12,7 @@ serde = ["dep:serde"]
 anyhow = "1.0.104"
 color_quant = "2.0.0"
 gif = "0.14.2"
-# No format features: decoding still images is the caller's business, and
-# everything here only needs `imageops`.
-image = { version = "0.25.10", default-features = false }
+# WebP alone: it can animate, so it is a frame source like GIF. Decoding still
+# images is the caller's business.
+image = { version = "0.25.10", default-features = false, features = ["webp"] }
 serde = { version = "1.0.228", features = ["derive"], optional = true }

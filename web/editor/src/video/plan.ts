@@ -380,13 +380,10 @@ export function trimExamples(inFrames: boolean, source: VideoInfo): [string, str
   return [timestamp(0), source.durationS === null ? "00:01:23.450" : timestamp(source.durationS)];
 }
 
-/**
- * Desktop `needs_ffmpeg`: what is neither a GIF nor a still image the core
- * decodes, including formats that can animate (WebP, APNG).
- */
+/** Desktop `needs_ffmpeg`: what is not a GIF, a WebP or a still image the core decodes. */
 export function needsVideoReader(name: string): boolean {
   const extension = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? "";
-  return extension !== "gif" && STILL_EXTENSIONS[extension] !== true;
+  return extension !== "gif" && extension !== "webp" && STILL_EXTENSIONS[extension] !== true;
 }
 
 /** Desktop `is_still_image`. */

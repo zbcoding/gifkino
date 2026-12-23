@@ -12,6 +12,17 @@ use crate::error;
 /// delay from. Same default as the desktop app's still import.
 const STILL_DELAY_CS: u16 = 10;
 
+/// `progress` as the decoders call it: the count so far, then whether to go on.
+fn report(progress: Option<js_sys::Function>) -> impl FnMut(usize, Option<usize>) -> bool {
+    move |done, _| {
+        progress.as_ref().is_none_or(|callback| {
+            callback
+                .call1(&JsValue::NULL, &JsValue::from(done as u32))
+                .is_ok_and(|keep_going| keep_going.as_bool() != Some(false))
+        })
+    }
+}
+
 /// Decoded frames waiting to become a document (`Editor.open`) or to be
 /// spliced into one (`Editor.splice`). Holding them in a handle lets the UI
 /// ask the fit question between the decode and the splice without copying
@@ -37,14 +48,20 @@ impl Frames {
         #[wasm_bindgen(unchecked_param_type = "((decoded: number) => boolean) | null")]
         progress: Option<js_sys::Function>,
     ) -> Result<Frames, JsError> {
-        let mut report = |done: usize, _: Option<usize>| {
-            progress.as_ref().is_none_or(|callback| {
-                callback
-                    .call1(&JsValue::NULL, &JsValue::from(done as u32))
-                    .is_ok_and(|keep_going| keep_going.as_bool() != Some(false))
-            })
-        };
-        let frames = gifkino_core::gif::decode(std::io::Cursor::new(bytes), &mut report)
+        let frames = gifkino_core::gif::decode(std::io::Cursor::new(bytes), &mut report(progress))
+            .map_err(|e| error(format!("{e:#}")))?;
+        Ok(Frames { frames })
+    }
+
+    /// Every frame of a WebP, full-canvas; a still is one. `progress` as in
+    /// `fromGif`.
+    #[wasm_bindgen(js_name = fromWebp)]
+    pub fn from_webp(
+        bytes: Vec<u8>,
+        #[wasm_bindgen(unchecked_param_type = "((decoded: number) => boolean) | null")]
+        progress: Option<js_sys::Function>,
+    ) -> Result<Frames, JsError> {
+        let frames = gifkino_core::webp::decode(bytes, &mut report(progress))
             .map_err(|e| error(format!("{e:#}")))?;
         Ok(Frames { frames })
     }

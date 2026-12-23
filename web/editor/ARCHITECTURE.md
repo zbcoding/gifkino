@@ -175,7 +175,8 @@ reads MP4, MOV, WebM and Matroska and the browser decodes the frames. A file it
 cannot read, or that fails partway, goes to ffmpeg.wasm's single-thread core
 (`ffmpeg.ts`), which probes it again and reopens the dialog at its defaults: the
 settings picked for the first attempt are not carried over. `still.ts` decodes
-still WebP and AVIF images, which the wasm core does not read. Mediabunny's own
+still AVIF images, which the wasm core does not read; WebP, still or animated,
+goes to the core like a GIF. Mediabunny's own
 worker, which merges a transparent video's alpha, ships as a build asset because
 the CSP refuses the blob: URL it would otherwise start from.
 

@@ -93,8 +93,10 @@ const builtinImporter: Importer = {
   matches: () => true,
   async load(file) {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const isGif = file.type === "image/gif" || /\.gif$/i.test(file.name);
-    return { kind: isGif ? "gif" : "image", bytes };
+    const animates = (["gif", "webp"] as const).find(
+      (kind) => file.type === `image/${kind}` || file.name.toLowerCase().endsWith(`.${kind}`),
+    );
+    return { kind: animates ?? "image", bytes };
   },
 };
 

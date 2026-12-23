@@ -10,8 +10,8 @@ use gifkino_core::Frame;
 use gifkino_core::gif::{ESTIMATE_SAMPLES, Encodable, ExportSettings, estimate_size};
 
 /// One entry point for everything openable. Existing GIFs go through the `gif`
-/// crate, still images through `image`, everything else through ffmpeg — so a
-/// PNG splices in on a build with no ffmpeg at all.
+/// crate, WebP and still images through `image`, everything else through
+/// ffmpeg — so a PNG splices in on a build with no ffmpeg at all.
 pub fn import_any(
     path: &Path,
     options: &video::ImportOptions,
@@ -25,13 +25,17 @@ pub fn import_any(
         progress(1, Some(1));
         return Ok(vec![frame]);
     }
+    if has_extension(path, "webp") {
+        let bytes = std::fs::read(path).with_context(|| format!("opening {}", path.display()))?;
+        return gifkino_core::webp::decode(bytes, progress);
+    }
     gif::decode_path(path, progress)
 }
 
-/// What `import_any` hands to ffmpeg: everything that is neither a GIF nor a
-/// still image.
+/// What `import_any` hands to ffmpeg: everything that is not a GIF, a WebP or
+/// a still image.
 pub fn needs_ffmpeg(path: &Path) -> bool {
-    !has_extension(path, "gif") && !is_still_image(path)
+    !has_extension(path, "gif") && !has_extension(path, "webp") && !is_still_image(path)
 }
 
 /// A single still image as one frame. `delay_cs` is what a frame appended to
@@ -139,6 +143,15 @@ mod tests {
         assert_eq!(frames.len(), 1);
         assert_eq!(frames[0].pixels.dimensions(), (9, 3));
         assert_eq!(reported, vec![(1, Some(1))], "one frame, and it is known");
+    }
+
+    /// Regression: WebP went to ffmpeg, which failed on an animated one.
+    #[test]
+    fn import_any_reads_an_animated_webp_without_ffmpeg() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/animated.webp");
+        assert!(!needs_ffmpeg(&path));
+        let frames = import_any(&path, &video::ImportOptions::default(), &mut |_, _| true).unwrap();
+        assert_eq!(frames.len(), 5);
     }
 
     /// End to end over real files, the way "Add frames from file" runs: decode
