@@ -1508,8 +1508,8 @@ msgstr "Download ffmpeg?"
 
 #. Translators: Body of the question before the first ffmpeg download. jsDelivr is a CDN's name; {version} is a version number such as 0.12.10.
 #: web/editor/src/video/ffmpeg.ts:43
-msgid "This browser cannot decode this file by itself, so importing it needs ffmpeg, a download of about 7 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches."
-msgstr "This browser cannot decode this file by itself, so importing it needs ffmpeg, a download of about 7 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches."
+msgid "This browser cannot decode this file by itself, so importing it needs ffmpeg, a download of about 7–10 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches."
+msgstr "This browser cannot decode this file by itself, so importing it needs ffmpeg, a download of about 7–10 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches."
 
 #. Translators: Button that starts the ffmpeg download.
 #: web/editor/src/video/ffmpeg.ts:51

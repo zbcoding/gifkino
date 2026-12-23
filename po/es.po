@@ -2176,8 +2176,8 @@ msgstr "¿Descargar ffmpeg?"
 #. AI-generated translation; human review requested.
 #: web/editor/src/video/ffmpeg.ts:43
 #, fuzzy
-msgid "This browser cannot decode this file by itself, so importing it needs ffmpeg, a download of about 7 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches."
-msgstr "Este navegador no puede decodificar este archivo por sí solo, así que importarlo requiere ffmpeg, una descarga de unos 7 MB. Se descarga una vez desde la CDN jsDelivr y después este navegador lo conserva. La descarga se comprueba con el paquete oficial ffmpeg.wasm {version} y solo se usa si coincide."
+msgid "This browser cannot decode this file by itself, so importing it needs ffmpeg, a download of about 7–10 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches."
+msgstr "Este navegador no puede decodificar este archivo por sí solo, así que importarlo requiere ffmpeg, una descarga de unos 7–10 MB. Se descarga una vez desde la CDN jsDelivr y después este navegador lo conserva. La descarga se comprueba con el paquete oficial ffmpeg.wasm {version} y solo se usa si coincide."
 
 #. Translators: Button that starts the ffmpeg download.
 #. AI-generated translation; human review requested.

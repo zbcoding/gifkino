@@ -3,6 +3,7 @@
 
 import { BlobSource, Input, MATROSKA, MP4, QTFF, VideoSampleSink, WEBM } from "mediabunny";
 import type { InputVideoTrack } from "mediabunny";
+import mediabunnyWorkerUrl from "../../node_modules/mediabunny/dist/bundles/mediabunny.worker.js?url";
 import type { VideoInfo } from "./plan";
 import type { DecodeReply } from "./reader";
 
@@ -16,6 +17,10 @@ export type WebCodecsJob =
       width: number;
       height: number;
     };
+
+// Mediabunny merges a transparent video's colour and alpha in a worker of its
+// own, started from a blob: URL that the site's CSP refuses unless told of a file.
+Object.assign(globalThis, { [Symbol.for("mediabunny:workerUrl")]: mediabunnyWorkerUrl });
 
 const post = (reply: DecodeReply, transfer: Transferable[] = []) =>
   self.postMessage(reply, { transfer });

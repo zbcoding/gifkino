@@ -173,11 +173,14 @@ The desktop's `pipeline/video.rs` and import dialog over two `VideoReader`s
 (`reader.ts`), each in its own worker. `webcodecs.ts` goes first: Mediabunny
 reads MP4, MOV, WebM and Matroska and the browser decodes the frames. A file it
 cannot read, or that fails partway, goes to ffmpeg.wasm's single-thread core
-(`ffmpeg.ts`), which probes it again and reopens the dialog. `still.ts` decodes
-still WebP and AVIF images, which the wasm core does not read.
+(`ffmpeg.ts`), which probes it again and reopens the dialog at its defaults: the
+settings picked for the first attempt are not carried over. `still.ts` decodes
+still WebP and AVIF images, which the wasm core does not read. Mediabunny's own
+worker, which merges a transparent video's alpha, ships as a build asset because
+the CSP refuses the blob: URL it would otherwise start from.
 
 The first import that needs ffmpeg asks before downloading its core
-(30 MB, about 7 MB compressed) from jsDelivr, or unpkg if that fails, rather
+(30 MB, about 7–10 MB compressed) from jsDelivr, or unpkg if that fails, rather
 than from the canister, which would pay to store it. `vite.config.ts` pins the URL to the installed
 `@ffmpeg/core`'s version and bakes in its wasm's SHA-256; a download that hashes
 differently is discarded, and the glue's own reference to the wasm is stripped

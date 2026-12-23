@@ -41,7 +41,7 @@ export async function loadFfmpeg(app: App): Promise<boolean> {
     body: fill(
       // Translators: Body of the question before the first ffmpeg download. jsDelivr is a CDN's name; {version} is a version number such as 0.12.10.
       t(
-        "This browser cannot decode this file by itself, so importing it needs ffmpeg, a download of about 7 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches.",
+        "This browser cannot decode this file by itself, so importing it needs ffmpeg, a download of about 7–10 MB. It downloads once from the jsDelivr CDN, then this browser keeps it. The download is checked against the official ffmpeg.wasm {version} package and is not used unless it matches.",
       ),
       { version: __FFMPEG_CORE_VERSION__ },
     ),
